@@ -1,6 +1,5 @@
 import {
   "hnlyxiaobing/dex",
-  "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/compress/flate",
   "moonbitlang/core/env",
