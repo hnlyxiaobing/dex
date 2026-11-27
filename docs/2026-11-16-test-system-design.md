@@ -1,8 +1,8 @@
 # dex 测试系统设计（第一性原理）
 
-> 建立：2026-11-16 ｜ 状态：设计生效，随开发文档逐包落地 ｜ 适用仓库：本仓库（独立自包含）
+> 建立：2026-11-16 ｜ 状态：设计生效，W1–W10 已按裁决交付 ｜ 适用仓库：本仓库（独立自包含）
 > 配套文档：[2026-11-16-structural-fidelity-dev-plan.md](2026-11-16-structural-fidelity-dev-plan.md)（`T-W*-*` 验收 ID 一一对应；B# 证据行出自该文档 §0）
-> 现状基线：2026-11-16 五门禁实测全绿，`moon test` 96/96（99 条声明 − 3 条 `#skip`，见 §6.4）。W1/W2/W3 落地后（2026-11-19）`moon test` 为 109/109（另 3 条 `#skip`）。W4 落地后（2026-11-19）`moon test` 为 115/115（另 3 条 `#skip`）。W6 落地后（2026-11-19）`moon test` 为 125/125（另 3 条 `#skip`）。W8 落地后（2026-11-19）`moon test` 为 130/130（另 3 条 `#skip`）。W7+W9+W10 落地后（2026-11-19）`moon test` 为 136/136（另 3 条 `#skip`）。
+> 现状基线：2026-11-16 五门禁实测全绿，`moon test` 96/96（99 条声明 − 3 条 `#skip`，见 §6.4）。此后 W1/W2/W3 为 109/109、W4 为 115/115、W6 为 125/125、W8 为 130/130、W7+W9+W10 为 136/136；**W5 落地后当前基线为 142/142（另 3 条 `#skip`，2026-11-19 实测）**。
 
 ## 1. 第一性原理：本库的正确性是什么
 
@@ -12,7 +12,7 @@
 | # | 断言 | 含义 | 反例（测试必须抓住） |
 |---|---|---|---|
 | A1 | 寻址忠实 | 表索引/偏移/指令流顺序/uleb128 diff 与 DEX 规范一致 | class_data diff 跨段未复位（2026-11-07 真实缺陷，B6）；float/double 左对齐补零方向写反（B5）；switch payload targets 错位（B10） |
-| A2 | 完整性 fail-closed | 可校验项不一致必被报告；未校验 ≠ 通过 | adler32 不符被放行（B1 守住）；SHA-1 不符无通道可查（B2 缺口 → W2）；ZIP 条目 CRC 损坏静默解压（B15 缺口 → W3） |
+| A2 | 完整性 fail-closed | 可校验项不一致必被报告；未校验 ≠ 通过 | adler32 不符被放行（B1 守住）；SHA-1 已由 `signature_ok` 提供独立值化通道（W2）；ZIP 条目 CRC 损坏由 W3 整体拒绝 |
 | A3 | 边界纯净 | 只输出声明的值类型；不产出下游语义结论 | xref 把注解引用混入调用 site；hiddenapi 位被解释成名单结论（W9 界外）；MultiDexNotMerged 被「好心」合并绕过（W10） |
 | A4 | 输入安全 | 任意畸形输入不 panic/不越界/内存有界 | 截断 header 触发越界读；fill-array-data size 溢出致巨分配（B10 上界守住）；debug 状态机死循环（W5 每事件 ≥1 字节上界）；inflate 炸弹（max_output 上界，B15） |
 | A5 | 契约稳定 | API 签名/CLI 记录行/退出码与文档一致，变更只加法 | 给 XrefKind 加变体破坏下游穷举；norm 记录行格式漂移使 dexdump 黄金差分失效；退出码 2 场景误返 1 |
@@ -48,7 +48,7 @@ R  真实样本本地 runner（仓库外路径 + SHA-256 门禁 + 显式 SKIPPED
 | 类 | 形态 | 入库 | 许可 | 现状（P4 实测） |
 |---|---|---|---|---|
 | F-A 程序化构造 | 测试代码字节 builder | 是 | 随仓库 | ✓ dex_test.mbt builder 体系（header/六表/code_item/注解/畸形变体均可程序化构造） |
-| F-B 受控文件 fixture | tests/fixtures/*.dex | 是 | 哈希登记 | ✓ 6 个 .dex 在 git 跟踪：fx-dyn.classes / fx-multidex.classes{,2} / motionshell.classes / tvshell-debug.classes / edge-dex-truncated-512；**SHA-256 登记文件 tests/ASSETS.md 缺失（B19）→ W1 补建** |
+| F-B 受控文件 fixture | tests/fixtures/*.dex | 是 | 哈希登记 | ✓ 6 个 .dex 在 git 跟踪：fx-dyn.classes / fx-multidex.classes{,2} / motionshell.classes / tvshell-debug.classes / edge-dex-truncated-512；**`tests/ASSETS.md` 已存在（W1），登记来源、SHA-256 与规范化口径** |
 | F-C 生成器资产 | 确定性脚本产出 | 脚本入库、产物不入库 | 自产 | ✓ tools/gen-large-dex.py（4000 类/6000 字符串合成 DEX 035）+ tests/build-dyn.ps1（javac/d8 受控构建链，源 FxDyn.java 入库）；tests/work/ 为构建工作区不入库 |
 | F-D 真实第三方样本 | 仓库外本地路径 | 否（红线） | 许可不明 | R runner 待建；现有 `#skip` 占位「golden dex phone-1.6.0 [SKIPPED: 第三方样本未提取]」保持不删 |
 
@@ -84,7 +84,7 @@ R runner：样本路径 + 登记哈希 → 哈希不符拒绝执行 → 规范�
 
 | ID | 能力/场景 | L0 | L1 | L2 | L3 | L4 | 现状(P4) | 缺口→W# |
 |---|---|---|---|---|---|---|---|---|
-| F1 | header 校验（035–041/adler32/endian） | ✓ | ✓ | ✓ | ✓ | ✓ | B1 已实现 | SHA-1 值化→W2 |
+| F1 | header 校验（035–041/adler32/endian） | ✓ | ✓ | ✓ | ✓ | ✓ | B1 已实现 | SHA-1 值化 `signature_ok` 已交付（W2） |
 | F2 | 六表解析 + MUTF-8 | ✓ | ✓ | ✓ | ✓ | ✓ | B1 已实现 | 无 |
 | F3 | class_data diff 分段复位 | ✓ | ✓ | ✓ | ✓ | ✓ | B6 已修复+回归 | 无 |
 | F4 | 指令解码（224 opcode + payload） | ✓ | ✓ | ✓ | ✓ | ✓ | B3/B10 已实现 | array 元素视图 `array_payload_view`→W6（2026-11-19 落地） |
@@ -93,8 +93,8 @@ R runner：样本路径 + 登记哈希 → 哈希不符拒绝执行 → 规范�
 | F7 | encoded_value 18 变体 | ✓ | ✓ | ✓ | ✓ | ✓ | B5 已实现 | 无 |
 | F8 | 注解四类 + O(1) 批量索引 | ✓ | ✓ | ✓ | ✓ | ✓ | B13 已实现+bench | 无 |
 | F9 | MethodHandle/call_site | ✓ | ✓ | ✓ | ✓ | ✓ | B9 已实现 | 无 |
-| F10 | debug_info / try-catch | ✓ | ✓ | ✓ | ✓ | ✓ | B7/B8 仅长度校验+raw | 状态机→W5；多类型 `catch_handlers`→W8（2026-11-19 落地） |
-| F11 | map_list | ✓ | ✓ | ✓ | ✓ | ✓ | B9 仅 raw | 结构化视图 `map_items`→W4（2026-11-19 落地） |
+| F10 | debug_info / try-catch | ✓ | ✓ | ✓ | ✓ | ✓ | 旧 API 保留 raw/first_type；W5 `debug_info_view` 与 W8 `catch_handlers` 已交付 | 无 |
+| F11 | map_list | ✓ | ✓ | ✓ | ✓ | ✓ | W4 `map_items` 结构化视图已交付，旧 raw API 不变 | 无 |
 | F12 | 值化错误体系（9 变体） | ✓ | ✓ | — | — | ✓ | B11；簿记 9/9（§6.2） | 新路径复用变体须补簿记 |
 | F13 | CLI 三视图/JSON/退出码 | ✓ | ✓ | ✓ | ✓ | ✓ | B14 已实现 | CRC 拒绝场景已落地（W3，T-W3-3） |
 | F14 | wasm/native 双目标 | ✓ | — | — | — | — | 双目标 moon test 绿；逐字节差分待建 | parity 脚本→L5 |
@@ -114,14 +114,14 @@ R runner：样本路径 + 登记哈希 → 哈希不符拒绝执行 → 规范�
 
 | 变体 | 触发 fixture（现状，显式断言变体名） | 新增触发（待建） |
 |---|---|---|
-| UnexpectedEof(Int32) | dex_test.mbt L640–656（截断输入/file_size 不符）；fixtures_malformed_test.mbt L157（map_off 越界）；W2 len<32 已建；W4 map 截断/map_off 越界/短输入已建（maplist_test.mbt） | W5 debug 截断 |
+| UnexpectedEof(Int32) | dex_test.mbt L640–656（截断输入/file_size 不符）；fixtures_malformed_test.mbt L157（map_off 越界）；W2 len<32；W4 map 截断/map_off 越界/短输入（maplist_test.mbt）；W5 debug 截断（debugview_test.mbt） | 无 |
 | BadMagic(String) | dex_test.mbt L593–604（坏 magic）；L608–623（checksum mismatch 复用口径钉死） | 无（语义 quirk 冻结） |
 | UnsupportedVersion(String) | dex_test.mbt L625–636（版本不在 035–041） | 无 |
-| BadTableOffset(TableKind,Int32) | dex_sem_annotations_test.mbt L1064–1077（坏 visibility/保留 value_type）；invoke 路径 res0 非 0；W4 unused 非 0 已建（maplist_test.mbt，MapList） | W5 保留 opcode 0x0B |
-| InvalidIndex(TableKind,Int32) | dex_test.mbt L509–525（越界 handle）；dex_sem_annotations_test.mbt L1092–1099（class_index 越界） | W5 名字/类型索引越界 |
+| BadTableOffset(TableKind,Int32) | dex_sem_annotations_test.mbt L1064–1077（坏 visibility/保留 value_type）；invoke 路径 res0 非 0；W4 unused 非 0（maplist_test.mbt，MapList） | 无 |
+| InvalidIndex(TableKind,Int32) | dex_test.mbt L509–525（越界 handle）；dex_sem_annotations_test.mbt L1092–1099（class_index 越界）；W5 名字/类型索引越界（debugview_test.mbt） | 无 |
 | InvalidInstruction(Int32,Int32) | dex_test.mbt L725–740（0x3E）；fixtures_malformed_test.mbt L174–187 | 无（0xFA–0xFF 已转正，B3） |
 | BadCodeItem(Int32,String) | dex_test.mbt L744–752（code_item 越界）；payload 截断/溢出路径；W6 元素视图四错误路径已建（payloadview_test.mbt）；W8 handler 五错误路径已建（catchview_test.mbt：坏 uleb/sleb + 截断全前缀扫描） | （已全部覆盖） |
-| BadDebugInfo(Int32,String) | dex_test.mbt L781–796（debug 流截断） | W5 保留 opcode 0x0B/坏 uleb |
+| BadDebugInfo(Int32,String) | dex_test.mbt L781–796（debug 流截断）；W5 保留 opcode 0x0B/坏 uleb（debugview_test.mbt） | 无 |
 | MultiDexNotMerged(String) | dex_test.mbt L660–683（ZIP 魔数/尾随拼接） | 无（W10 裁决前口径冻结） |
 
 门禁：每变体 ≥1 显式用例；新增解析路径复用变体时本表同提交更新（L5 双向核对，缺一即红）。
@@ -145,7 +145,7 @@ R runner：样本路径 + 登记哈希 → 哈希不符拒绝执行 → 规范�
 | dex L3 device [SKIPPED: 本轮不执行真机测试] | fixtures_test.mbt L318–319 | 真机 oracle 本轮不执行 |
 | dex malformed: 未知 chunk [SKIPPED: DEX 无 chunk 概念] | fixtures_malformed_test.mbt L194–195 | 格式无此概念，占位防误报 |
 
-计数口径：99 条 test 声明 − 3 #skip = 96 执行（2026-11-16 实测 96/96）；W2/W3 落地后为 112 条声明 − 3 #skip = 109 执行（2026-11-19 实测 109/109）；`moon test --include-skipped` 才执行 skip 项，其结果单独报告。
+计数口径：99 条 test 声明 − 3 #skip = 96 执行（2026-11-16 实测 96/96）；W2/W3 落地后为 112 条声明 − 3 #skip = 109 执行（2026-11-19 实测 109/109）；**W5 落地后当前为 145 条声明 − 3 #skip = 142 执行（2026-11-19 实测 142/142）**；`moon test --include-skipped` 才执行 skip 项，其结果单独报告。
 
 ## 7. L4 CLI 场景 E2E
 

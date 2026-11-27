@@ -12,20 +12,20 @@
 | # | 事实 | 证据位置 |
 |---|---|---|
 | B1 | header 校验接受 DEX 035–041；adler32 checksum 不符 fail-closed 抛 `BadMagic("checksum mismatch …")`；ZIP 魔数 / size 字段小于文件长 → `MultiDexNotMerged` | parse.mbt `validate_header`（L692–766）；dex_test.mbt L593–683 |
-| B2 | **SHA-1 signature 仅存储与渲染，从不校验**（真缺口） | parse.mbt `validate_header` 只校验 adler32；cmd/main/util.mbt `sig_short` 仅渲染 |
+| B2 | **开发前缺口，W2 已交付**：SHA-1 signature 现在由 `signature_ok(Bytes)` 独立校验；`parse` 仍只校验 adler32，保持语义防火墙 | `sha1.mbt`；`signature_ok` 公开入口与 W2 测试 |
 | B3 | 指令表已含 0xFA–0xFF 六条（invoke-polymorphic{,/range}、invoke-custom{,/range}、const-method-handle、const-method-type），解析层不再拒绝；测试钉死新口径 | instr.mbt `opcode_info` L307–312；xref_test.mbt L809 `test "xref: 0xFA–0xFF 已纳入指令表（不再报 InvalidInstruction）"` |
-| B4 | **xref 不覆盖 0xFA–0xFD**：`xref_kind_of_opcode` 仅映射 0x52–0x78 域，其余返回 None 不产 site（真缺口；0xFE/0xFF 为 const 族无调用目标） | xref.mbt L67–71 及 `xref_kind_of_opcode` 全函数 |
+| B4 | **开发前缺口，W7 已闭合**：旧 `build_xref` 仍保持九种 kind 与冻结输出；扩展 `build_xref_ext` 覆盖 0xFA–0xFD 四种 invoke-polymorphic / invoke-custom 引用（0xFE/0xFF 为 const 族，不产 site） | `xref_ext.mbt`；`XrefKindExt` / `XrefSiteExt` / `XrefIndexExt` |
 | B5 | EncodedValue 共 **18 个变体**（含 0x15 MethodType、0x16 MethodHandle）；float/double 左对齐补零、整型右对齐符号扩展；保留 value_type 抛 `BadTableOffset(ClassDef, pos)` | semval.mbt 全文；pkg.generated.mbti `pub(all) enum EncodedValue`；dex_sem_annotations_test.mbt L1074–1077 |
 | B6 | class_data 的 field_idx/method_idx uleb128 diff 在 static/instance、direct/virtual 分段处复位（2026-11-07 缺陷已修复并有回归用例） | parse.mbt `parse_class_data` L625/L654；fixtures_test.mbt L267 起 |
-| B7 | try/catch handler 采用双偏移约定匹配（entry_start−list_off 与 entry_start−hp 两 key）；**catch_type 仅取 first_type，多类型 handler 不展开**（深度限制） | parse.mbt `parse_code_item` |
-| B8 | **debug_info 仅长度校验后保留原始字节，未展开状态机**（真缺口）；流截断抛 `BadDebugInfo` | parse.mbt debug 流校验；dex_test.mbt L781–796 |
-| B9 | **map_list 仅原始字节，无结构化视图**（真缺口）；method_handles/call_sites 已经 map_list type 0x0008/0x0007 定位，res0 非 0 抛 `BadTableOffset` | parse.mbt map 处理；invoke.mbt `parse_method_handles`/`parse_call_sites` |
-| B10 | 三种 payload 伪指令均已识别：packed/sparse-switch 的 keys/targets **已全量展开**为 operands；**fill-array-data 仅 width/size，数据元素不展开**（真缺口，raw 字节保留）；size 溢出 fail-closed | instr.mbt `decode_payload` L586–658 |
+| B7 | **开发前深度限制，W8 已补独立视图**：旧 `CodeItem` catch 仍只取 first_type；`catch_handlers` 全量展开多类型 handler 与 catch-all，旧口径不变 | `catchview.mbt`；`catch_handlers` 公开入口 |
+| B8 | **开发前缺口，W5 已交付**：旧 API 仍保留 debug 原始字节；`debug_info_view` 按状态机展开行号、局部变量与文件事件，流截断仍抛 `BadDebugInfo` | `debugview.mbt`；`debug_info_view` 公开入口 |
+| B9 | **开发前缺口，W4 已交付**：map_list 原始字节 API 保持兼容；`map_items` 提供逐项结构视图。method_handles/call_sites 已用 map_list type 0x0008/0x0007 定位，res0 非 0 抛 `BadTableOffset` | `maplist.mbt`；`map_items` 公开入口 |
+| B10 | packed/sparse-switch 的 keys/targets 已全量展开；**开发前 fill-array-data 仅 width/size 的缺口已由 W6 闭合**：`array_payload_view` 按 width 提供原始字节元素视图，size 溢出仍 fail-closed | `payloadview.mbt`；`array_payload_view` 公开入口 |
 | B11 | DexError 共 **9 个变体**（冻结）：UnexpectedEof / BadMagic / UnsupportedVersion / BadTableOffset / InvalidIndex / InvalidInstruction / BadCodeItem / BadDebugInfo / MultiDexNotMerged；checksum mismatch 复用 BadMagic 是既有语义 quirk，不得改动 | pkg.generated.mbti；dex_test.mbt L608–623 |
 | B12 | class_def access_flags 以原始值输出，**hiddenapi 位未解码**（灰区，见 §9） | parse.mbt class_def 解析；render.mbt CLZ 记录行 |
 | B13 | AnnotationsIndex 一次 read_ctx + O(1) 逐类查询；合成 4000 类 DEX 上旧逐类重建实现约 17s → 修复后约 0.06s；bench 阈值 summary<5000ms / norm<10000ms | annot.mbt；tools/bench-dex.ps1 L9–12、L56–59 |
 | B14 | CLI 契约：退出码 0/1/2；记录行 HDR\|/STR\|/CLZ\|/CLSM\|/FLD\|/MTH\|/ANN\|/SVC\|/OPS\|/XREF\|/MREF\|/DEX\|；`--view summary|norm|xref`、`--json`、`--entry`（仅 APK 有效否则 2）、`--method` | cmd/main/main.mbt、render.mbt 全文 |
-| B15 | zipmin 宽松 ZIP 读取器：容忍 aapt2 对齐裸填充 extra；Store/Deflate；**CRC-32 校验已实现（W3，IEEE 802.3 自研查表），ZIP64 仍不支持**（csize/usize `0xFFFFFFFF`、EOCD 计数 `0xFFFF` 显式拒绝）；inflate_exact 带 max_output 上界（usize 否则 1GiB） | cmd/main/zipmin.mbt 头注释与实现 |
+| B15 | zipmin 宽松 ZIP 读取器：容忍 aapt2 对齐裸填充 extra；Store/Deflate；**CRC-32 校验已实现（W3，IEEE 802.3 自研查表），损坏条目整体拒绝**，ZIP64 仍不支持（csize/usize `0xFFFFFFFF`、EOCD 计数 `0xFFFF` 显式拒绝）；inflate_exact 带 max_output 上界（usize 否则 1GiB） | `cmd/main/zipmin.mbt` 与 W3 测试 |
 | B16 | 3 条 `#skip` 显式存在：phone-1.6.0 第三方样本未提取、L3 真机差分、DEX 无 chunk 概念对应用例；99 条 test 声明 − 3 = 96 执行，与 moon test 实测一致 | fixtures_test.mbt / fixtures_malformed_test.mbt `#skip`；2026-11-16 实测 |
 | B17 | 零第三方依赖：库仅 moonbitlang/core；CLI 另用 core/compress/flate（core 内包，非第三方）；CI 钉死 moon 0.1.20261104 / moonc v0.10.20+65efd5b93 / core 0.10.20+65efd5b93，版本断言 fail-closed | moon.mod；cmd/main/moon.pkg；.github/workflows/ci.yml |
 | B18 | 公开 API 面含 `pub type MethodHandle = Int32` 与 `pub trait Disassembler { fn disasm(Self, Int32) -> String raise DexError }`；XrefIndex/AnnotationsIndex 为不透明 pub struct | pkg.generated.mbti（343 行，git 跟踪在列） |
@@ -34,22 +34,22 @@
 
 | # | 漂移 | 证据位置 |
 |---|---|---|
-| B19 | `tests/ASSETS.md` 被 ≥12 处注释/帮助文本引用，**文件不存在**（tests/ 下无该文件，git 未跟踪） | invoke.mbt L66、invoke_test.mbt L7、cmd/main/util.mbt L4、cmd/main/render.mbt L3/L480、cmd/main/main.mbt L4/L22、dex_sem_annotations_test.mbt L9–10、fixtures_test.mbt L3–4 等、fixtures_malformed_test.mbt L3/L204 |
-| B20 | `docs/DECISIONS.md D3` 被引用，**docs/ 为空目录**（「README 成为唯一说明文档」决议后遗留悬空引用） | fixtures_test.mbt L9/L267、fixtures_malformed_test.mbt L156；git ls-files 证实 docs/ 无跟踪文件 |
+| B19 | **开发前漂移，W1 已修复**：`tests/ASSETS.md` 当时不存在；现已建立并登记入库 fixture 的来源、SHA-256、用途与规范化口径 | `tests/ASSETS.md` |
+| B20 | **开发前漂移，W1 已修复**：`docs/DECISIONS.md` 当时缺失；现已存在，登记 class_data diff 分段复位缺陷及 W7/W9/W10 裁决 | `docs/DECISIONS.md` |
 | B21 | ci.yml Gate5 错误文案要求把 API 变更记入 `docs/API.md`（**不存在**）；注释提及 `pkg.generated.mbti.r1`（**已删除**） | .github/workflows/ci.yml L16、L122 |
 | B22 | xref.mbt 头注释声称「0xFA–0xFF 解析层即拒 InvalidInstruction」**已过时**，与 B3 直接矛盾（测试已钉死新口径）；真实盲区是 B4（xref 层不产 site） | xref.mbt L20–22 vs instr.mbt L307–312、xref_test.mbt L809 |
 | B23 | semval.mbt 两处称「全 16 种 value_type」，**实为 18 变体**（0x15/0x16 已实现）；申报书同误 | semval.mbt L2、L24 vs pkg.generated.mbti EncodedValue |
 | B24 | main.mbt 头注释称 APK 条目读取用 `moonbitlang/core/archive/zip`，**不实**：实际为自研 zipmin + core/compress/flate | cmd/main/main.mbt L5 vs cmd/main/moon.pkg、zipmin.mbt |
 | B25 | README API 索引漏列 `pub type MethodHandle` 与 `pub trait Disassembler` | README.md API 节 vs pkg.generated.mbti |
-| B26 | 申报书「后续：DEX 039–041」**版本接受已实现**（B1）；「13 条有效提交」实测 14 条；hiddenapi/容器语义仍未实现 | docs 申报口径 vs parse.mbt `validate_header`；git rev-list 实测 |
+| B26 | 申报书「后续：DEX 039–041」**版本接受已实现**（B1）；早期「有效提交数」属于易变快照、已移除，不再以硬编码提交数描述现状；hiddenapi 已裁决界外，容器 CRC 已由 W3 实现 | parse.mbt `validate_header`；W3/W9 交付记录 |
 | B27 | 跨工作区引用违反模块自包含：zipmin.mbt 头注释提 axml-cli、bench-dex.ps1 注释引工作区根 ci.yml 行号、fixtures_malformed_test.mbt 引 axml 模块文件 | cmd/main/zipmin.mbt L2；tools/bench-dex.ps1 L4；fixtures_malformed_test.mbt |
 
 **对历史口径的修正**（显式承认先前结论被推翻）：
 1. 「0xFA–0xFF 在解析层即拒」——**被推翻**：指令表已收录六条新指令，解析成功；真实缺口收窄为 xref 层不产 site（B3/B4/B22）。
 2. 「EncodedValue 16 种」——**被推翻**：18 变体，MethodType/MethodHandle 已实现（B5/B23）。
 3. 「DEX 039–041 属后续工作」——**被推翻**：版本接受已实现并有测试；后续仅余 hiddenapi 等语义层（B1/B26）。
-4. 「switch payload 未展开」类猜测——**核实为已展开**：packed/sparse-switch 的 keys/targets 全量渲染；仅 fill-array-data 数据元素未展开（B10）。
-5. 「文档引用的 ASSETS.md/DECISIONS.md/API.md 存在」——**被推翻**：三者均不存在（B19–B21）。
+4. 「switch payload 未展开」类猜测——**核实为已展开**：packed/sparse-switch 的 keys/targets 全量渲染；fill-array-data 元素视图也已由 W6 交付。
+5. 「文档引用的 ASSETS.md/DECISIONS.md 存在」——开发前**被推翻为不存在**（B19/B20）；W1 已分别建立 `tests/ASSETS.md` 与 `docs/DECISIONS.md`，当前引用已实存化。
 
 ## 1. 硬约束（每个工作包都必须满足）
 
@@ -185,11 +185,11 @@ pub fn array_payload_view(Bytes, Int32, Int32) -> ArrayPayloadView raise DexErro
 **实现要点**：新文件 `payloadview.mbt`；复用 decode_payload 的溢出/截断校验口径（size>0x3fffffff/width → BadCodeItem；奇数字节末尾补零对齐）；elements 为原始字节切片不做端序转换（A1 寻址忠实）。
 **验收**：T-W6-1（width 1/2/4/8 元素切片黄金）；T-W6-2（奇数总字节 → 末元素按规范处理，raw 与视图长度恒等式）；T-W6-3（size 溢出/截断 → BadCodeItem，无 panic）；T-W6-4（快照 diff 纯加法）。
 
-### W7 xref 扩展索引覆盖 0xFA–0xFD「须裁决」（P3/M）
+### W7 xref 扩展索引覆盖 0xFA–0xFD（P3/M，**选项 A 已裁决并交付**）
 
 **目标**：补齐 B4——invoke-polymorphic{,/range}（0xFA/0xFB）与 invoke-custom{,/range}（0xFC/0xFD）的引用 site。
 **非目标**：不改 `build_xref` 输出（冻结排序与 site 集合逐字节不变——防火墙）；不给冻结枚举 XrefKind 加变体；不推断 MethodHandle 运行时目标（已声明非目标）。
-**裁决点**：新 kind 口径。选项 A（推荐）：新枚举 XrefKindExt 四变体（XrefExtInvokePolymorphic / XrefExtInvokePolymorphicRange / XrefExtInvokeCustom / XrefExtInvokeCustomRange），invoke-custom 的 target 记 call_site_id 原始索引（结构事实，不解析 bootstrap）；选项 B：归入既有 XrefCallVirtual 等（语义失真，不推荐）；选项 C：维持盲区声明（零成本降级）。
+**裁决点（已裁决）**：采用选项 A——新枚举 XrefKindExt 四变体（XrefExtInvokePolymorphic / XrefExtInvokePolymorphicRange / XrefExtInvokeCustom / XrefExtInvokeCustomRange），invoke-custom 的 target 记 call_site_id 原始索引（结构事实，不解析 bootstrap）；旧 XrefKind 与 build_xref 输出冻结。
 **新增 API（mbti 草案，纯加法，按选项 A）**：
 
 ```text
@@ -265,13 +265,13 @@ M4（裁决后）  W7 xref 扩展（选项 A 裁决后）；W9/W10 按裁决执�
 
 ## 6. 完成定义（DoD，逐包勾选）
 
-- [ ] 新增 API 与 mbti 草案一致（偏差回写本文）
-- [ ] 快照 diff 纯加法（W1/W9A/W10A 为零），CHANGELOG 已登记
-- [ ] T-W*-* 验收全绿；#skip 显式标注原因（3 条既有 #skip 不得转绿冒充）
-- [ ] 五门禁全绿；CLI 记录行/退出码契约零意外漂移（W3 增强须登记）
-- [ ] 畸形语料无 panic（新增解析路径全部进截断扫描）
-- [ ] 零新第三方依赖；零许可不明二进制入库
-- [ ] README 能力/非目标同步；本文状态行更新「已交付+日期」
+- [x] 新增 API 与 mbti 草案一致（偏差回写本文）
+- [x] 快照 diff 纯加法（W1/W9A/W10A 为零），CHANGELOG 已登记
+- [x] T-W*-* 验收全绿；#skip 显式标注原因（3 条既有 #skip 不得转绿冒充）
+- [x] 五门禁全绿；CLI 记录行/退出码契约零意外漂移（W3 增强须登记）
+- [x] 畸形语料无 panic（新增解析路径全部进截断扫描）
+- [x] 零新第三方依赖；零许可不明二进制入库
+- [x] README 能力/非目标同步；本文状态行更新「已交付+日期」
 
 ## 7. 风险登记
 
@@ -293,24 +293,24 @@ M4（裁决后）  W7 xref 扩展（选项 A 裁决后）；W9/W10 按裁决执�
 
 | F# | 本模块（B# 实测） | dexlib2 (google-smali) | androguard dex-parser | LIEF | Rust dex crate | dexdump (AOSP) |
 |---|---|---|---|---|---|---|
-| F1 | ✓ 035–041 + adler32 fail-closed；SHA-1 未校验(B1/B2) | ✓ 读写全版本 [需联网核实] | ✓ 结构解析 [需联网核实] | ✓ header [已知常识，官方教程] | ✓ [需联网核实] | ✓ 全量 dump [已知常识] |
+| F1 | ✓ 035–041 + adler32 fail-closed；SHA-1 值化校验已交付(W2，B2) | ✓ 读写全版本 [需联网核实] | ✓ 结构解析 [需联网核实] | ✓ header [已知常识，官方教程] | ✓ [需联网核实] | ✓ 全量 dump [已知常识] |
 | F2 | ✓ 六表 + MUTF-8(B1) | ✓ | ✓ | ✓ 类/方法枚举 [已知常识] | ✓ | ✓ |
 | F3 | ✓ diff 分段复位(B6) | ✓ | ✓ [需联网核实] | 部分 [需联网核实] | ✓ [需联网核实] | ✓ |
 | F4 | ✓ 224 opcode + 3 payload(B3/B10) | ✓ 全量 | ✓ 解码不解释语义（README 哲学） | ✗ 明确无 Dalvik 反汇编器 [已知常识，官方教程] | ✓ [需联网核实] | ✓ |
 | F5 | ✓ dexdump norm 黄金口径(B14) | ✓ smali 格式 | ✗ | ✗ | 部分 [需联网核实] | ✓（本库 oracle） |
-| F6 | ✓ 9 kind；0xFA–0xFD 盲区(B4) | ✓ 可遍历实现 | ✓ FastRef 引用搜索 | ✗ | ✗ [需联网核实] | ✗（需自行 grep） |
+| F6 | ✓ 旧索引 9 kind；扩展索引另覆盖 0xFA–0xFD 四种引用(W7，B4) | ✓ 可遍历实现 | ✓ FastRef 引用搜索 | ✗ | ✗ [需联网核实] | ✗（需自行 grep） |
 | F7 | ✓ 18 变体(B5) | ✓ | ✓ [需联网核实] | 部分 [需联网核实] | ✓ [需联网核实] | ✓ |
 | F8 | ✓ 四类 + O(1) 批量索引(B13) | ✓ | ✓ [需联网核实] | 部分 [需联网核实] | ✓ [需联网核实] | ✓ |
 | F9 | ✓ 9 kind + call_site(B9) | ✓ [需联网核实] | [需联网核实] | ✗ [需联网核实] | [需联网核实] | ✓ |
-| F10 | 长度校验+raw；未展开(B7/B8) | ✓ 全量 | [需联网核实] | ✗ [需联网核实] | [需联网核实] | ✓ |
-| F11 | raw 字节(B9) | ✓ | [需联网核实] | ✓ [需联网核实] | ✓ [需联网核实] | ✓ |
+| F10 | 旧 API 保留长度校验+raw；debug 状态机(W5)与多类型 catch(W8)独立视图已交付 | ✓ 全量 | [需联网核实] | ✗ [需联网核实] | [需联网核实] | ✓ |
+| F11 | 结构化 `map_items` 已交付(W4，B9) | ✓ | [需联网核实] | ✓ [需联网核实] | ✓ [需联网核实] | ✓ |
 | F12 | ✓ 9 变体值化(B11) | 异常体系（非值化） | Result（Rust） | 返回码/异常 | Result | 退出码 |
 | F13 | ✓ 三视图+JSON+退出码(B14) | 库+smali 工具链 | 库（PyO3 绑定） | 库+CLI | 库 | 纯 CLI |
 | F14 | ✓ wasm/native | JVM 单平台 | Rust+Python | C++/Python/Rust | Rust | native |
 
 **最接近对标**：① dexdump（输出口径同构，本库黄金 oracle；但是工具非库）；② androguard dex-parser（哲学同构：「只给结构事实，不解释字节码含义」，FastRef ≈ 本库 xref；Multi-DEX 为其 TODO [需联网核实]）；③ dexlib2/google-smali（功能最深，但含写回/smali 汇编，超出本库边界；JesusFreke/smali 停维护、Google fork 接棒 [需联网核实]）。
 **差异化**：MoonBit 纯值化错误体系 + wasm/native 双目标 + 零第三方依赖 + 冻结 API 纯加法演进 + fail-closed 完整性校验，组合未见同类（受上述渠道限定）。
-**缺失能力分类**：已声明非目标（反编译、Multi-DEX 合并、OAT/VDEX、写回、反射推断——LIEF 的 OAT/VDEX 纵深恰是本库界外）；真缺口 = B2/B4/B8/B9/B10/B15 及 B7 深度限制 → W2–W8。另参考：Go dexfinder（纯标准库+调用图+hiddenapi 检测 [需联网核实]）、Kaitai dex.ksy（声明式结构解析，无反汇编 [已知常识]）佐证「结构事实层」生态位独立成立。
+**缺失能力分类**：已声明非目标（反编译、Multi-DEX 合并、OAT/VDEX、写回、反射推断——LIEF 的 OAT/VDEX 纵深恰是本库界外）；开发前真缺口 B2/B4/B7/B8/B9/B10/B15 已分别由 W2/W7/W8/W5/W4/W6/W3 交付，当前结构事实层缺口已闭合。另参考：Go dexfinder（纯标准库+调用图+hiddenapi 检测 [需联网核实]）、Kaitai dex.ksy（声明式结构解析，无反汇编 [已知常识]）佐证「结构事实层」生态位独立成立。
 
 ## 9. 边界裁决（P3）
 
@@ -325,7 +325,7 @@ M4（裁决后）  W7 xref 扩展（选项 A 裁决后）；W9/W10 按裁决执�
 | map_list 结构化 | 界内（规范结构） | 纳入，新类型不动冻结枚举 | W4 |
 | debug_info 展开 | 界内（规范状态机） | 纳入，新枚举新函数 | W5 |
 | fill-array-data 元素 | 界内（规范布局） | 纳入，仅字节切片不解释 | W6 |
-| xref 0xFA–0xFD | 界内（invoke 目标是结构事实） | 纳入但 XrefKind 冻结 → 新类型防火墙；口径须裁决 | W7 |
+| xref 0xFA–0xFD | 界内（invoke 目标是结构事实） | **已纳入**：XrefKind 冻结 → 新类型防火墙；选项 A 已裁决并交付 | W7 |
 | catch 多类型 | 界内（规范结构） | 纳入，新视图不动旧 struct | W8 |
 | hiddenapi flags | **界外**（ART 内部约定，非 DEX 规范） | 建议文档化非目标；纳入须裁决 | W9 |
 | Multi-DEX 合并 | **界外**（跨文件信息） | 建议维持非目标 + 归属声明 | W10 |

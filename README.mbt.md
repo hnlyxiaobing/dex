@@ -27,7 +27,7 @@ fn analyze(dex_bytes : Bytes) -> Unit {
 - **指令解码**：`code_item` 全 opcode 序列与结构化操作数（含 DEX 038+ 指令组）
 - **反汇编**：`disasm` 输出 smali 风格文本
 - **注解与静态值**：`annotations_index` / `static_values` / `encoded_array`
-- **交叉引用**：`build_xref` 九种 kind 的调用点与字段访问点双向索引
+- **交叉引用**：`build_xref` 提供九种 kind 的双向索引；`build_xref_ext` 额外覆盖 invoke-polymorphic / invoke-custom 四类引用，旧索引语义冻结
 - **完整性校验**：`signature_ok` 校验 DEX header 的 SHA-1 signature（仅格式完整性，非 APK 签名验签）
 
 公开 API 以 `pkg.generated.mbti` 为准；索引入口包括 `parse` / `disasm` / `build_xref` / `signature_ok` / `annotations_index` 等。

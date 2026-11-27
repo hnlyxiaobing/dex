@@ -10,7 +10,7 @@
 
 | 文件 | 字节 | SHA-256 | 来源 | 生成 / 提取方式 | 主要用途 |
 |---|---|---|---|---|---|
-| `tests/fixtures/tvshell-debug.classes.dex` | 4368 | `1c77374ff5cbde64033dbd455af71c60793a6d1073f75f547559647132d1aeca` | 受控自建 `tvshell-debug.apk`（APK SHA-256 `24fa4f0be0731806612dafc486af3ecd5978bf22bb8272314ffc62a6b1492093`）的 `classes.dex` 条目 | 从 APK ZIP 条目提取，提取字节与条目字节逐字节相等 | L1/L2 真实样本：解析 / 反汇编 / 黄金差分 / 注解语义（`method@21` 参数注解、EnclosingMethod `VALUE_METHOD`、InnerClass `VALUE_NULL`、静态字符串初值） |
+| `tests/fixtures/tvshell-debug.classes.dex` | 4368 | `1c77374ff5cbde64033dbd455af71c60793a6d1073f75f547559647132d1aeca` | **来源待核**（不追认自产；与 apk 侧 `tvshell-debug.apk` 登记口径一致） | 从 APK ZIP 条目提取，提取字节与条目字节逐字节相等；提取事实不证明 APK 或 DEX 为自产 | L1/L2 真实样本：解析 / 反汇编 / 黄金差分 / 注解语义（`method@21` 参数注解、EnclosingMethod `VALUE_METHOD`、InnerClass `VALUE_NULL`、静态字符串初值） |
 | `tests/fixtures/motionshell.classes.dex` | 3148 | `1aa28165a8b24338b218c64d52b47ea94a5cf7643e90f51c69013080d51ac3a9` | 受控自建 `motionshell.apk`（APK SHA-256 `c17abaf04acea755115a257f0d3800a452774d177ae7ecab3b20682e687ebd0b`）的 `classes.dex` 条目 | 同上 | L1/L2 真实样本：解析 / 黄金差分 / xref 黄金 |
 | `tests/fixtures/fx-multidex.classes.dex` | 2116 | `936243aa417429b480ea4a1fbabc5a6bbf548cfaa7d4d06d74b5efe1d2e9e905` | 受控自产多 dex 样本桶 1（`FxIface`/`FxMain`/`FxMultiA`/`FxMultiB`） | `javac` + `d8 --min-api 21` 编译 `fx.multi.*` 源码产出 `classes.dex` | 多 dex 桶 1：黄金差分 / xref 黄金 / 畸形派生母本 |
 | `tests/fixtures/fx-multidex.classes2.dex` | 1640 | `a6fd65c95aa7df9ec049a44f489572df582e37af4ea231564f723171d2540219` | 同上，桶 2（`FxMultiC`/`FxMultiD`） | 同上（`fx.multi.sec.*` 单独编译为 `classes2.dex`） | 多 dex 桶 2：黄金差分 / xref 黄金 |
@@ -19,8 +19,8 @@
 | 内嵌样本 `AnnoSample`（字面量内嵌于 `dex_sem_annotations_test.mbt` 等测试代码） | 4264 | `16dbf2d6cb0c56a09312af1a1d22ef955fa74c7873a95d326124b4751bc52d0d` | **自建**：`AnnoSample.java`（覆盖注解全类型值与静态初值的最小样本），受控、非第三方 | `javac 21 --release 8` + `d8`（Android build-tools 35.0.0）生成 `classes.dex`，以字面量内嵌测试代码（不经 `tests/fixtures/`） | 注解 / 常量值 / 操作数语义黄金：`encoded_value` 全 **18** 类型（含 MethodType / MethodHandle）、AnnotationDefault、Signature、InnerClass、MemberClasses、字段/方法/参数注解目录、`static_values` 全值 |
 
 > 说明：
-> - `tvshell-debug` / `motionshell` 的 APK 来源为开发期受控自建产物，dex 文件是从其 ZIP 条目
->   提取的**真实编译产物**（D8 8.6.2-dev，`~~D8{...}` 版本串可从字符串表核见）。
+> - `tvshell-debug` 的 APK 来源为**来源待核**，不得追认受控自建，也不得由 D8 版本串反推自产；其 DEX 仅登记为从该 APK ZIP 条目提取的字节。
+> - `motionshell` 的 APK 来源为开发期受控自建产物，dex 文件是从其 ZIP 条目提取的**真实编译产物**（D8 8.6.2-dev，`~~D8{...}` 版本串可从字符串表核见）。
 > - `fx-multidex` / `fx-dyn` 系列是本项目自有的受控构建产物（`javac`/`d8` 工具链自建），
 >   源码与构建脚本随仓库入库；样本本身即 DEX 字节，不含第三方内容。
 > - `AnnoSample` 4264 B 的 SHA-256 与字节数为开发期登记值，可对内嵌字面量重组后复核。

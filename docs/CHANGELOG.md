@@ -8,7 +8,7 @@
 - 新增 `debugview.mbt`：补齐 B8 深度限制——按 DEX 规范 debug_info_item 状态机逐 opcode
   展开行号/局部变量/文件切换事件为 `DebugEvent` 序列。
 - **公开 API（纯加法）**：`pub fn debug_info_view(Bytes, Int32) -> DebugInfoView raise DexError`、
-  `pub enum DebugEvent{9 变体}`、`pub struct DebugInfoView{line_start, parameter_names, events}`。
+  `pub(all) enum DebugEvent{9 变体}`、`pub(all) struct DebugInfoView{line_start, parameter_names, events}`。
   `pkg.generated.mbti` **+15 处（1 fn + 1 enum[9 var] + 1 struct[3 field]），0 删改**。
 - 实现要点：状态机严格按 AOSP dex-format 规范——opcode 0x00 END_SEQUENCE / 0x01
   ADVANCE_PC(uleb) / 0x02 ADVANCE_LINE(sleb) / 0x03–0x05 START_LOCAL 族 / 0x06 END_LOCAL
@@ -31,7 +31,7 @@
   与 invoke-custom{,/range}（0xFC/0xFD）四指令的调用 site。不改 `build_xref` 输出
   （P5 防火墙律），新建独立的 `XrefIndexExt` / `XrefSiteExt` / `XrefKindExt` 类型族。
 - **公开 API（纯加法）**：`pub fn build_xref_ext(DexFile) -> XrefIndexExt raise DexError`、
-  `pub enum XrefKindExt{4 变体}`、`pub struct XrefSiteExt{method_ref/offset/target_ref/kind}`、
+  `pub(all) enum XrefKindExt{4 变体}`、`pub(all) struct XrefSiteExt{method_ref/offset/target_ref/kind}`、
   `pub struct XrefIndexExt` + 三个查询方法 `sites`/`callees`/`callers`。
   `pkg.generated.mbti` **+12 处（1 fn + 1 enum + 2 struct + 3 方法 + 5 字段），0 删改**。
 - target_ref 口径：0xFA/0xFB → method_idx（IndexMethod）；0xFC/0xFD → call_site_idx

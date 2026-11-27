@@ -1,7 +1,7 @@
 # dex · DEX 解析与反汇编
 
 > 独立发布单元 ｜ L1 逆向输入 ｜ `preferred_target = wasm` ｜ Apache-2.0
-> 状态：`moon test` **109/109** 通过（2026-11-19 本机复验，另有 3 个 `#skip` 用例不计入）；本文件是本仓库**唯一**说明文档。
+> 状态：`moon test` **142/142** 通过（2026-11-27 本机复验，另有 3 个 `#skip` 用例不计入）；本文件是本仓库**入口**说明文档，裁决记录见 [`docs/DECISIONS.md`](docs/DECISIONS.md)，变更簿记见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)。
 > 公开 API 以 `pkg.generated.mbti` 为准（由 `moon info` 生成，禁手工编辑）；加法性变更须登记簿记 + 快照审阅 + 快照门禁。
 
 ## 1. 定位与边界
@@ -13,7 +13,8 @@
 - header / string / type / proto / field / method / class_def 六表解析与索引校验
 - `code_item` 指令解码（含 DEX 038+ 指令组）、结构化操作数与全方法 opcode 序列
 - 注解目录、静态字段初值、方法句柄 / 调用点
-- `build_xref` 九种 kind 的调用点与字段访问点索引
+- `build_xref` 九种 kind 的调用点与字段访问点索引；`build_xref_ext` 另覆盖 invoke-polymorphic / invoke-custom 及其 range 四种扩展引用
+- W2–W8 新增公开能力：`signature_ok`（SHA-1 完整性）、`map_items`（map_list 结构）、`debug_info_view`（debug 状态机）、`array_payload_view`（数组 payload 元素）、`build_xref_ext`（扩展 xref）、`catch_handlers`（多类型 catch）
 - `dex-cli dump --view summary|norm|xref` 与 `disasm`（`--method` / `--json`）
 
 **非目标**
@@ -37,16 +38,21 @@
 pub fn annotation_item(Bytes, Int32) -> Annotation raise DexError
 pub fn annotation_set(Bytes, Int32) -> AnnotationSet raise DexError
 pub fn annotations_index(Bytes) -> AnnotationsIndex raise DexError
+pub fn array_payload_view(Bytes, Int32, Int32) -> ArrayPayloadView raise DexError
 pub fn build_xref(DexFile) -> XrefIndex raise DexError
+pub fn build_xref_ext(DexFile) -> XrefIndexExt raise DexError
 pub fn call_site_name(DexFile, Int32) -> String raise DexError
 pub fn call_site_ref_name(Bytes, Int32) -> String raise DexError
 pub fn call_sites(Bytes) -> Array[CallSiteItem] raise DexError
+pub fn catch_handlers(Bytes, Int32) -> Array[CatchHandlerView] raise DexError
 pub fn class_annotations(Bytes, Int32) -> AnnotationsDirectory? raise DexError
+pub fn debug_info_view(Bytes, Int32) -> DebugInfoView raise DexError
 pub fn disasm(DexFile, Int32) -> String raise DexError
 pub fn encoded_array(Bytes, Int32) -> Array[EncodedValue] raise DexError
 pub fn field_ref_name(DexFile, Int32) -> String raise DexError
 pub fn instruction_operands(Instruction) -> InsnOperands raise DexError
 pub fn instruction_ref_name(DexFile, Instruction) -> String? raise DexError
+pub fn map_items(Bytes) -> Array[MapItem] raise DexError
 pub fn method_handle_name(DexFile, Int32) -> String raise DexError
 pub fn method_handle_ref_name(Bytes, Int32) -> String raise DexError
 pub fn method_handles(Bytes) -> Array[MethodHandleItem] raise DexError
@@ -67,9 +73,28 @@ pub(all) struct AnnotationsDirectory {
 pub struct AnnotationsIndex {
 pub fn AnnotationsIndex::class_annotations(Self, Int32) -> AnnotationsDirectory? raise DexError
 pub fn AnnotationsIndex::static_values(Self, Int32) -> Array[EncodedValue] raise DexError
+pub(all) struct ArrayPayloadView {
 pub(all) struct CallSiteItem {
+pub(all) struct CatchHandlerView {
 pub(all) struct ClassDef {
 pub(all) struct CodeItem {
+pub(all) enum DebugEvent {
+  AdvancePc(Int32)
+  AdvanceLine(Int32)
+  StartLocal(Int32, String, String)
+  StartLocalExtended(Int32, String, String, String)
+  EndLocal(Int32)
+  RestartLocal(Int32)
+  SetPrologueEnd
+  SetEpilogueBegin
+  SetFile(String)
+  SpecialOpcode(Int32)
+}
+pub(all) struct DebugInfoView {
+  line_start : Int32
+  parameter_names : Array[String?]
+  events : Array[DebugEvent]
+}
 pub suberror DexError {
 pub fn DexError::to_repr(Self) -> @debug.Repr
 pub(all) struct DexFile {
@@ -86,6 +111,7 @@ pub(all) struct FieldDef {
 pub(all) enum IndexKind {
 pub(all) struct InsnOperands {
 pub(all) struct Instruction {
+pub(all) struct MapItem {
 pub(all) struct MethodAnnotations {
 pub(all) struct MethodDef {
 pub type MethodHandle = Int32
@@ -105,8 +131,29 @@ pub fn XrefIndex::field_sites(Self, Int32) -> Array[XrefSite] raise DexError
 pub fn XrefIndex::method_sites(Self, Int32) -> Array[XrefSite] raise DexError
 pub fn XrefIndex::sites(Self) -> Array[XrefSite]
 pub fn XrefIndex::sites_in(Self, Int32) -> Array[XrefSite] raise DexError
+pub struct XrefIndexExt {
+pub fn XrefIndexExt::callees(Self, Int32) -> Array[XrefSiteExt] raise DexError
+pub fn XrefIndexExt::callers(Self, Int32) -> Array[XrefSiteExt] raise DexError
+pub fn XrefIndexExt::sites(Self) -> Array[XrefSiteExt]
 pub(all) enum XrefKind {
+  XrefCallVirtual
+  XrefCallSuper
+  XrefCallDirect
+  XrefCallStatic
+  XrefCallInterface
+  XrefFieldReadStatic
+  XrefFieldWriteStatic
+  XrefFieldReadInstance
+  XrefFieldWriteInstance
+}
+pub(all) enum XrefKindExt {
+  XrefExtInvokePolymorphic
+  XrefExtInvokePolymorphicRange
+  XrefExtInvokeCustom
+  XrefExtInvokeCustomRange
+}
 pub(all) struct XrefSite {
+pub(all) struct XrefSiteExt {
 ```
 
 ## 4. 依赖、平台与许可
