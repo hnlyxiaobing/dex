@@ -1,0 +1,15 @@
+# 统一换行与二进制判定，消除不同平台 checkout 造成的
+# `moon info` / `moon fmt --check` 假阳性与 CRLF 警告。
+* text=auto eol=lf
+
+# DEX / APK 为二进制资产，禁止任何换行或文本转换
+*.dex binary
+*.apk binary
+
+# 生成快照与源码统一 LF
+*.mbti text eol=lf
+*.mbt text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ps1 text eol=crlf

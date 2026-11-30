@@ -534,6 +534,19 @@ async fn cmd_disasm(rest : ArrayView[String]) -> Int32 {
     )
     return 1
   }
+  // 用法校验（2026-11-30 起）：`--method` 越界属用法错误，退出码 2；
+  // 旧行为为静默空输出 + 退出 0（见 docs/CHANGELOG.md 0.1.1 条目）。
+  match method_ref {
+    Some(r) =>
+      for s in sections {
+        let n = @dex.parse(s.1).methods.length()
+        if !method_ref_in_range(r, n) {
+          eprintln("error: --method 越界：\{r}（method_ids_size=\{n}）")
+          return 2
+        }
+      }
+    None => ()
+  }
   if json {
     let parts : Array[String] = []
     parts.push(

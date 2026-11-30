@@ -48,7 +48,7 @@ R  真实样本本地 runner（仓库外路径 + SHA-256 门禁 + 显式 SKIPPED
 | 类 | 形态 | 入库 | 许可 | 现状（P4 实测） |
 |---|---|---|---|---|
 | F-A 程序化构造 | 测试代码字节 builder | 是 | 随仓库 | ✓ dex_test.mbt builder 体系（header/六表/code_item/注解/畸形变体均可程序化构造） |
-| F-B 受控文件 fixture | tests/fixtures/*.dex | 是 | 哈希登记 | ✓ 6 个 .dex 在 git 跟踪：fx-dyn.classes / fx-multidex.classes{,2} / motionshell.classes / tvshell-debug.classes / edge-dex-truncated-512；**`tests/ASSETS.md` 已存在（W1），登记来源、SHA-256 与规范化口径** |
+| F-B 受控文件 fixture | tests/fixtures/*.dex | 是 | 哈希登记 | ✓ 6 个 .dex 在 git 跟踪：fx-anno.classes / fx-dyn.classes / fx-multidex.classes{,2} / motionshell.classes / edge-dex-truncated-512；**`tests/ASSETS.md` 已存在（W1），登记来源、SHA-256 与规范化口径** |
 | F-C 生成器资产 | 确定性脚本产出 | 脚本入库、产物不入库 | 自产 | ✓ tools/gen-large-dex.py（4000 类/6000 字符串合成 DEX 035）+ tests/build-dyn.ps1（javac/d8 受控构建链，源 FxDyn.java 入库）；tests/work/ 为构建工作区不入库 |
 | F-D 真实第三方样本 | 仓库外本地路径 | 否（红线） | 许可不明 | R runner 待建；现有 `#skip` 占位「golden dex phone-1.6.0 [SKIPPED: 第三方样本未提取]」保持不删 |
 

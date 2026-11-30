@@ -5,7 +5,7 @@
 # 模块是独立 git 仓库，workflow 必须放在模块内 .github/workflows/ 才会被 GitHub Actions 触发。
 # 本仓库是独立发布单元，不存在仓库外的 CI 定义或汇总模板。
 #
-# 五道门禁（顺序执行，任一步非 0 即整 job 失败）：
+# 六道门禁（顺序执行，任一步非 0 即整 job 失败）：
 #   1. moon check --deny-warn
 #   2. moon build
 #   3. moon test
@@ -14,6 +14,9 @@
 #      （pkg.generated.mbti 快照与源码一致性 fail-closed；cmd/main 下的快照同样纳入 diff 范围。
 #        纳入范围 = 本仓库内受版本控制且由 moon info 生成的全部快照，即仓库根与 cmd/main 两处；
 #        .mooncakes/ 下第三方包的快照不受本仓库版本控制，不在 diff 范围。）
+#   6. python3 tools/check-assets.py
+#      （资产门禁：tests/fixtures/ 每个文件须在 tests/ASSETS.md 有登记行、
+#        SHA-256 与登记值一致、来源列不含「待核」；纯标准库，ubuntu-latest 自带 python3。）
 # （可选 moon clean：仅清理，continue-on-error，不参与判定）
 #
 # 本仓库工具链版本说明：
@@ -23,7 +26,8 @@
 # 本仓库依赖策略：
 #   - 禁止无版本 `moon update`：`moon update --help` 实测只有 --target-dir/-q/-v/--trace/--dry-run，
 #     没有任何锁定版本的参数，因此 CI 中一律不出现 `moon update`。
-#   - 依赖只按各模块 moon.mod 中已钉死的版本声明（例：bobzhang/zip@0.1.2）由 check/build 自动同步。
+#   - 本仓库零第三方依赖（`cmd/main` 仅依赖 moonbitlang/core/*）；如将来引入依赖，
+#     只按 moon.mod 中已钉死的版本声明由 check/build 自动同步。
 #   - 如确需显式预取：`moon fetch <author>/<name>@<version> --no-update`（钉死版本且不刷新 registry 元数据）。
 #   - 不用 `moon build --frozen`：全新 checkout 没有本地依赖缓存，--frozen 会直接失败。
 #   - 工具链安装（2026-11-19 修正）：cli.moonbitlang.com 只提供 latest/nightly，版本化产物
@@ -87,33 +91,37 @@ jobs:
           echo "--- $core_mod ---"
           grep -E '^(name|version) *=' "$core_mod" || true
 
-      # ---- 五道门禁：顺序执行，任一非 0 即失败 ----
-      - name: "Gate 1/5 · moon check --deny-warn"
+      # ---- 六道门禁：顺序执行，任一非 0 即失败 ----
+      - name: "Gate 1/6 · moon check --deny-warn"
         shell: bash
         run: moon check --deny-warn
 
-      - name: "Gate 2/5 · moon build"
+      - name: "Gate 2/6 · moon build"
         shell: bash
         run: moon build
 
-      - name: "Gate 3/5 · moon test"
+      - name: "Gate 3/6 · moon test"
         shell: bash
         run: moon test
 
-      - name: "Gate 4/5 · moon fmt --check"
+      - name: "Gate 4/6 · moon fmt --check"
         shell: bash
         run: moon fmt --check
 
-      - name: "Gate 5/5 · moon info && git diff --exit-code -- pkg.generated.mbti"
+      - name: "Gate 5/6 · moon info && git diff --exit-code -- pkg.generated.mbti"
         shell: bash
         run: |
           set -euo pipefail
           moon info
           if ! git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti; then
-            echo "::error::Gate 5/5 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in this repository's docs/CHANGELOG.md)."
+            echo "::error::Gate 5/6 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in this repository's docs/CHANGELOG.md)."
             exit 1
           fi
-          echo "Gate 5/5 OK: snapshot in sync (pkg.generated.mbti + cmd/main/pkg.generated.mbti)"
+          echo "Gate 5/6 OK: snapshot in sync (pkg.generated.mbti + cmd/main/pkg.generated.mbti)"
+
+      - name: "Gate 6/6 · assets registry (check-assets.py)"
+        shell: bash
+        run: python3 tools/check-assets.py
 
       - name: "Optional · moon clean (not a gate)"
         shell: bash

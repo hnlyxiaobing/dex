@@ -3,6 +3,49 @@
 > 本文件登记影响公开面 / 行为 / 证据链的变更。加法性 API 变更必须在此留一条，且与
 > `pkg.generated.mbti` 快照在同一次提交。条目按时间倒序。
 
+## 2026-11-30 · 0.1.1：合规整改（README / 资产 / 许可 / 发布对齐）
+
+> 触发：`docs/项目审查报告.md` 判定 R4（README 四要素）与 R9（来源待核资产已分发）不符合；
+> 处置按 `docs/优化开发方案.md` 的 WS-1 … WS-7 执行。**0.1.0 已弃用**：含来源待核的测试样本。
+
+- **WS-1 README（R4）**：`README.md` 新增 §5 安装（`moon add` + 冷检出 CLI 引导）、§6 命令行与示例
+  （3 条可直接粘贴的实测命令 + 逐行预期输出 + `0/1/2` 退出码表 + APK 多 dex `--entry` 口径）、
+  §7 复验与门禁；`<apk|dex>` 占位符全部替换为仓库内 fixture 路径；性能数字标注复现条件
+  （仓库外样本不可克隆复现 + 仓库内合成门禁）。`README.mbt.md` 去 `nocheck`、改实测 CLI 示例、
+  补 `--entry/--json` 与退出码。§3 公开 API 索引与 `pkg.generated.mbti` 55 条 `pub` 行集合一致（未改）。
+- **WS-2 资产（R9，B 支）**：新增受控自建样本 `tests/src/FxAnno.java` + `tests/build-anno.ps1`
+  → `tests/fixtures/fx-anno.classes.dex`（2848 B，javac 21.0.9 `--release 11 -parameters` +
+  d8 8.6.2-dev `--min-api 21`）。**全量移除 `tvshell-debug.classes.dex` 的 5 种形态**：
+  ① `tests/fixtures/tvshell-debug.classes.dex`（git rm）；② `fixtures_test.mbt` 内嵌副本；
+  ③ `dex_sem_annotations_test.mbt` 内嵌副本；④ 两份 tvshell 黄金常量（dexparse + xref）；
+  ⑤ 11 个依赖测试改基 `fx-anno`（3 个黄金/冒烟 + 1 个注解 + 1 个静态初值 + 6 个畸形派生）。
+  等价覆盖点：EnclosingMethod `VALUE_METHOD`、InnerClass `VALUE_NULL`、MethodParameters 名字数组、
+  RUNTIME 形参注解、`static_values` 字符串初值；畸形派生偏移按新母本重算（`code_off=848`）。
+  `git grep -i tvshell` 只剩 `docs/DECISIONS.md` 的历史句（含替代说明）与本文件的历史条目。
+- **WS-3 许可（R9）**：`LICENSE` 版权行 `Copyright [yyyy] [name of copyright owner]` →
+  `Copyright 2026 hnlyxiaobing`；新增 `NOTICE`（AOSP Dalvik 规范 CC-BY-4.0 归属、`dexdump`
+  作为 oracle 且不再分发、smali/dexlib2/classfile 未移植声明、测试样本均为受控自建）。
+  `tests/ASSETS.md` 重写：每个样本标注「可复现 / 不可克隆后复现」，删除「来源待核」表述。
+- **WS-5 文档一致性**：`docs/DECISIONS.md` 抬头改为「后续里程碑裁决以 CHANGELOG 为准」，
+  D3 追加 tvshell 移除与 `fx-anno` 替代说明（防回归律不变）；CI 注释删除 `bobzhang/zip@0.1.2`
+  模板残留；本文件补「追溯条目（2026-11-19 规则生效前）」。
+- **WS-6 加固**：`--method` 越界（`>= method_ids_size` 或负值）由「静默空输出 + 退出 0」改为
+  `error: --method 越界：<v>（method_ids_size=<n>）` + **退出码 2**（`cmd/main/util.mbt`
+  `method_ref_in_range`；新增 `cmd/main/cli_wbtest.mbt` 边界断言）；新增 DEX 039/040/041
+  header 版本号接受测试（`dex_test.mbt`，README §1 补支持边界句）；新增 `.gitattributes`
+  （`* text=auto eol=lf`、`*.dex binary`）；新增 `tools/check-assets.py` 并接入 CI **Gate 6/6**。
+- **WS-7 空测试（R7）**：`xref_ext_test.mbt`「T-W7-3 0xFE/0xFF 不产 site」由「对 4 变体穷尽
+  match（无断言、必然成功）」改为三路真断言——合成 0xFF 单指令样本可解析且两种索引均 0 site、
+  合成 0xFE 在无 `method_handles` 表时解析层 fail-closed、全量 site 落点指令 opcode 必属
+  0xFA–0xFD；并修正「fx-dyn 含 0xFE」的失实注释（fx-dyn 实为 3 条 0xFC，无 0xFE/0xFF）。
+  `xref_test.mbt` 的 `xref_bad_opcode_dex` code_item 补第二个 code unit（0xFA–0xFF 均为
+  2 code-unit 格式，原样本必然 `BadCodeItem`）。
+- **测试计数**：142 → **144**（+1 CLI 边界白盒、+1 DEX 039–041；空测试改为真断言不计增减）；
+  3 个 `#skip` 保持原样。五道门禁 + 资产门禁本地全绿。
+- **发布**：`moon.mod` `0.1.0` → `0.1.1`；`git tag v0.1.1`；`moon deprecate 0.1.0`
+  （说明 "contains test asset of unverified provenance; superseded by 0.1.1"）后 `moon publish`。
+  发布 commit：见下条「发布记录回填」。
+
 ## 2026-11-19 · W5：debug_info 状态机展开视图（新增公开 API）
 
 - 新增 `debugview.mbt`：补齐 B8 深度限制——按 DEX 规范 debug_info_item 状态机逐 opcode
@@ -174,3 +217,22 @@
 - 工具链漂移修复（不改变行为，公开 API 快照 0 行增删）：`Bytes::new(0)` →
   `Bytes::make(0, b'\x00')`（`parse.mbt` 两处）；`@flate.inflate_exact(max_output=)` →
   `max_output_bytes=`（`cmd/main/zipmin.mbt`）。
+
+## 追溯条目（2026-11-19 规则生效前，补登）
+
+> 2026-11-19 起确立「加法性 API 变更必须与 `pkg.generated.mbti` 快照同提交、并在本文件登记」的
+> 簿记规则。此前三个提交引入的公开面未建 CHANGELOG，此处按 `git log` 补登，属事后追溯，
+> 不代表当时已登记。
+
+- `1c73c56`（R2-core 语义补全）：`annotations_index` / `class_annotations` / `annotation_set` /
+  `annotation_item` / `encoded_array` / `static_values` / `instruction_operands` /
+  `instruction_ref_name` / `method_ref_name` / `field_ref_name` / `type_ref_name` /
+  `string_ref_name` / `resolve_ref_name` / `method_ref_of`；类型 `Annotation` /
+  `AnnotationElement` / `AnnotationSet` / `AnnotationVisibility` / `AnnotationsDirectory` /
+  `AnnotationsIndex` / `EncodedAnnotation` / `EncodedValue` / `InsnOperands` / `IndexKind`。
+- `3ff073b`（R3 xref）：`build_xref`；类型 `XrefIndex`（`sites` / `sites_in` / `callers` /
+  `callees` / `method_sites` / `field_sites`）、`XrefSite`、`XrefKind`（9 变体）。
+- `52fc8ef`（R4 DEX 038+）：`method_handles` / `method_handle_name` / `method_handle_ref_name` /
+  `call_sites` / `call_site_name` / `call_site_ref_name`；类型 `MethodHandleItem` /
+  `MethodHandleKind` / `MethodHandle` / `CallSiteItem`；`EncodedValue` 新增
+  `ValueMethodType` / `ValueMethodHandle`（16 → 18 变体，旧语义不变）。

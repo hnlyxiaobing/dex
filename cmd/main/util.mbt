@@ -175,3 +175,11 @@ fn xref_kind_label(kind : @dex.XrefKind) -> String {
     XrefFieldWriteInstance => "field-write-instance"
   }
 }
+
+///|
+/// `--method` 取值是否落在某 dex 的 method_ids 范围内。
+/// 越界属用法错误（退出码 2），与「索引合法但方法无 code」区分——
+/// 后者仍是合法的空输出（退出码 0）。
+fn method_ref_in_range(r : Int32, method_count : Int32) -> Bool {
+  r >= 0 && r < method_count
+}
