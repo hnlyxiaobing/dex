@@ -3,6 +3,19 @@
 > 本文件登记影响公开面 / 行为 / 证据链的变更。加法性 API 变更必须在此留一条，且与
 > `pkg.generated.mbti` 快照在同一次提交。条目按时间倒序。
 
+## 2026-11-30 · 0.1.2：发布记录回填（纯文档）
+
+- **回填 0.1.1 发布记录**：`moon publish` 已完成，`mooncakes.io` 上
+  `hnlyxiaobing/dex@0.1.1` 可下载（仓库外临时模块 `moon add hnlyxiaobing/dex` 实测得 0.1.1）；
+  发布 commit `01d87b2`，`git tag v0.1.1`；`git ls-remote origin HEAD` = 本地 HEAD；
+  GitHub Actions 在 `01d87b2` 上 `ci` 与 `Copilot Setup Steps` 均 success（六道门禁，含 Gate 6/6
+  资产门禁 `check-assets: PASSED (6 fixture(s))`）。
+- **0.1.0 已弃用**：`moon deprecate` 生效，`moon add --upgrade hnlyxiaobing/dex@0.1.0` 实测给出
+  `Warning: Dependency hnlyxiaobing/dex@0.1.0 is deprecated: contains test asset of unverified
+  provenance; superseded by 0.1.1`。已下载的 0.1.0 副本无法收回，故在 README §8 与本文件披露。
+- **0.1.2 与 0.1.1 的源码 / 测试 / 资产逐字节相同**，仅本 CHANGELOG 与 CI job 名
+  （`five-gates` → `six-gates`）变更；因此最新发布物与 HEAD 对齐，不存在「发布落后快照」差额。
+
 ## 2026-11-30 · 0.1.1：合规整改（README / 资产 / 许可 / 发布对齐）
 
 > 触发：`docs/项目审查报告.md` 判定 R4（README 四要素）与 R9（来源待核资产已分发）不符合；
@@ -42,9 +55,9 @@
   2 code-unit 格式，原样本必然 `BadCodeItem`）。
 - **测试计数**：142 → **144**（+1 CLI 边界白盒、+1 DEX 039–041；空测试改为真断言不计增减）；
   3 个 `#skip` 保持原样。五道门禁 + 资产门禁本地全绿。
-- **发布**：`moon.mod` `0.1.0` → `0.1.1`；`git tag v0.1.1`；`moon deprecate 0.1.0`
-  （说明 "contains test asset of unverified provenance; superseded by 0.1.1"）后 `moon publish`。
-  发布 commit：见下条「发布记录回填」。
+- **发布**：`moon.mod` `0.1.0` → `0.1.1`；发布 commit `01d87b2`，`git tag v0.1.1` 指向该提交；
+  `moon deprecate 0.1.0`（reason "contains test asset of unverified provenance; superseded by
+  0.1.1"）后 `moon publish`。发布记录见下方 0.1.2 条目。
 
 ## 2026-11-19 · W5：debug_info 状态机展开视图（新增公开 API）
 

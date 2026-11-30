@@ -48,8 +48,8 @@ permissions:
   contents: read
 
 jobs:
-  five-gates:
-    name: five-gates (dex)
+  six-gates:
+    name: six-gates (dex)
     runs-on: ubuntu-latest
     # 本模块 preferred_target = "wasm"：五道门禁全部在 wasm 后端执行。
     # 本机同序实跑已通过（[已复验-本地等价]），不等同于 GitHub Actions 云上实跑。

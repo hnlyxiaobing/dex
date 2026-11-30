@@ -283,4 +283,4 @@ powershell -File tools/bench-dex.ps1
 
 - xref 盲区：反射、运行时目标解析、JNI RegisterNatives、跨 dex 合并、注解/encoded_array 引用。
 - 资源表与 DEX 的关联由组合根完成，本库不感知 APK 容器。
-- 历史披露：`mooncakes.io` 上的 **0.1.1 是首个合规发布**；`0.1.0` 因包含来源待核的测试样本已弃用（见 `docs/CHANGELOG.md`）。已下载的 0.1.0 副本无法收回。
+- 历史披露：`mooncakes.io` 上的 **0.1.1 是首个合规发布**，**0.1.2 为当前版本**（与 0.1.1 内容逐字节相同，仅回填发布记录）；`0.1.0` 因包含来源待核的测试样本已弃用（见 `docs/CHANGELOG.md`）。已下载的 0.1.0 副本无法收回。
