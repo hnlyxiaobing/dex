@@ -14,10 +14,10 @@
 | R5 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml` 六道门禁（check / build / test / fmt / info+快照 / 资产）；云端近期全绿 | 查看 GitHub Actions 运行记录；本地等价命令见 `docs/ARCHITECTURE.md` §7 | 符合 |
 | R6 至少提供一个可运行示例或最小样例 | `README.md` 3 个可复现示例 + 随仓库 CLI（cmd/main） | 按 `README.md`「五分钟上手」执行 | 符合 |
 | R7 提供覆盖核心功能路径的完整测试 | 2026-11-30 实测 `moon test` → Total tests: 144, passed: 144, failed: 0；显式 `#skip` 3 条单列（用例名见 `docs/ARCHITECTURE.md` §6）；L0–L5 分层覆盖核心路径 | `moon test` | 符合 |
-| R8 发布到 mooncakes.io | mooncakes.io 上 `hnlyxiaobing/dex` 最新 **0.1.3**（0.1.0 已弃用）；发布源提交 `8397bfe`、标签 `v0.1.3`、包哈希见 §5（GET 200 与本地打包一致已复核） | `moon add hnlyxiaobing/dex`；发布记录见 §5 | 符合 |
+| R8 发布到 mooncakes.io | mooncakes.io 上 `hnlyxiaobing/dex` 最新 **0.1.4**（0.1.0 已弃用）；发布源提交 `71f8461`、标签 `v0.1.4`、包哈希见 §5（GET 200 与本地打包一致已复核） | `moon add hnlyxiaobing/dex`；发布记录见 §5 | 符合 |
 | R9 使用 OSI 认可的开源许可证，参考/移植符合原许可证 | `moon.mod` 的 `license = "Apache-2.0"`；LICENSE（Copyright 2026 hnlyxiaobing）；NOTICE（AOSP Dalvik 规范 CC-BY-4.0 归属、dexdump 仅作 oracle 不再分发、smali / dexlib2 / classfile 未移植声明）；样本全部受控自建（`tests/ASSETS.md`） | 读 LICENSE / NOTICE / `tests/ASSETS.md`；`python tools/check-assets.py` | 符合 |
 
-判定口径：证据必须仓库内可查、复现命令可直接执行；全部判定「符合」；0.1.3 发布字段已于 2026-11-30 回填完毕。引用口径：测试用例用「文件名 + 用例名」，不用行号；计数为 2026-11-30 实测原文。
+判定口径：证据必须仓库内可查、复现命令可直接执行；全部判定「符合」；0.1.4 发布字段已于 2026-11-30 回填完毕。引用口径：测试用例用「文件名 + 用例名」，不用行号；计数为 2026-11-30 实测原文。
 
 ## 2. 预期使用场景与核心能力兑现
 
@@ -98,16 +98,17 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 
 | 版本 | 状态 | 发布源提交 | 标签 | 包哈希 |
 |---|---|---|---|---|
-| 0.1.3 | **已发布（2026-11-30，文档套件收敛后重新发布）** | `8397bfeaa0f126bc31b4abc5875c750390d9ec85` | `v0.1.3`（tag 对象 `af525fe44c0ef3d728ebc3e4e160bc067003f10d`） | 63 文件 / 207,453 B / SHA-256 `8647148ebce88303b949a61f7eba1bc5112d30c45eb677bd382470ab2f347c2f` |
-| 0.1.2 | mooncakes 当前最新，发布后保持可用 | 见 `docs/CHANGELOG.md` 0.1.2 条目 | v0.1.2 | 以 mooncakes.io 为准 |
-| 0.1.1 | 已发布 | 见 `docs/CHANGELOG.md` 0.1.1 条目 | v0.1.1 | 以 mooncakes.io 为准 |
+| 0.1.4 | **已发布（2026-11-30，文档口径一致性修复后重新发布）** | `71f846170f6d5079f977f3c31ed960d1f2a0766e` | `v0.1.4`（tag 对象 `5e255d37fb19ce8a2bb18113f65928f3b97f9c27`） | 63 文件 / 208,460 B / SHA-256 `4f7a668f57e4b48de8b6d7a5a05114c02c787a0e2fc4cd78b07792d56652caed` |
+| 0.1.3 | 已发布，保持可用 | `8397bfeaa0f126bc31b4abc5875c750390d9ec85` | `v0.1.3`（tag 对象 `af525fe44c0ef3d728ebc3e4e160bc067003f10d`） | 63 文件 / 207,453 B / SHA-256 `8647148ebce88303b949a61f7eba1bc5112d30c45eb677bd382470ab2f347c2f` |
+| 0.1.2 | 已发布，保持可用 | 见 `docs/CHANGELOG.md` 0.1.2 条目 | v0.1.2 | 以 mooncakes.io 为准 |
+| 0.1.1 | 已发布，保持可用 | 见 `docs/CHANGELOG.md` 0.1.1 条目 | v0.1.1 | 以 mooncakes.io 为准 |
 | 0.1.0 | 已弃用（含来源待核测试样本） | — | — | — |
 
-0.1.2 与 0.1.1 的源码 / 测试 / 资产逐字节相同（仅 CHANGELOG 与 CI job 名变更），最新发布物与 HEAD 对齐，不存在「发布落后快照」差额。
+0.1.4 相对 0.1.3 的源码 / 测试 / 资产逐字节相同，仅 `moon.mod` / `README.md` 版本号与 `docs/ACCEPTANCE.md` 的旧版残余风险披露变更；`moon test` 144/144 不变。最终 HEAD 为发布后的纯留痕提交，发布物追溯以 `v0.1.4` 为准。
 
-**发布流程（0.1.3）**：`moon.mod` bump 版本 → 六门禁全绿 → 打 tag → `moon publish` → 下载复核（包哈希 / 包内清单）→ 回填上表。
+**发布流程（0.1.4）**：`moon.mod` bump 版本 → 六门禁全绿 → 打 tag → `moon publish` → 下载复核（包哈希 / 包内清单）→ 回填上表。
 
-**发布后复核（已实测）**：GET `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.3.zip` → HTTP 200，63 文件 / 207,453 B，SHA-256 与本地打包产物一致；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md`，无已删文档或临时产物；干净临时项目中 `moon add hnlyxiaobing/dex@0.1.3` 解析成功、`moon check --deny-warn` EXIT 0。
+**发布后复核（已实测）**：GET `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.4.zip` → HTTP 200，63 文件 / 208,460 B，下载包 SHA-256 与本地 `moon publish` 产物一致；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md`，无已删文档或临时产物；干净临时项目中 `moon add hnlyxiaobing/dex@0.1.4` 解析到 0.1.4，EXIT 0。
 
 **资产处置与残余风险**：
 
@@ -115,4 +116,4 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 - 3 个 fixture 的生成链未入库（fx-multidex×2、motionshell、AnnoSample），哈希已登记但不可克隆后重建——如实披露，不复现不代表通过。
 - 0.1.0 已下载副本无法收回（已弃用并注明原因）。2026-11-30 复核：旧版直链 `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.0.zip` 仍返回 HTTP 200（215,800 B），包内仍有 `tests/fixtures/tvshell-debug.classes.dex`（4,368 B）；当前 HEAD 中该文件已无实体（旧名仅见于 CHANGELOG / ACCEPTANCE / ASSETS 的处置说明文字），`0.1.3` 发布包清单亦无该文件名。
 
-**冻结留痕**：最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.3` / commit `8397bfe`，不充当发布包内容）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 1–6 全部 success）。
+**冻结留痕**：最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.4` / commit `71f8461`，不充当发布包内容）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 1–6 全部 success）。

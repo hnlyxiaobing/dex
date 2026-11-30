@@ -3,6 +3,18 @@
 > 本文件登记影响公开面 / 行为 / 证据链的变更。加法性 API 变更必须在此留一条，且与
 > `pkg.generated.mbti` 快照在同一次提交。条目按时间倒序。
 
+## 2026-11-30 · 0.1.4 发布记录（文档口径一致性修复）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `71f846170f6d5079f977f3c31ed960d1f2a0766e`（`chore(release): bump version to 0.1.4`），标签 `v0.1.4`（tag 对象 `5e255d37fb19ce8a2bb18113f65928f3b97f9c27`） |
+| 发布包 | `hnlyxiaobing/dex@0.1.4`：63 文件 / 208,460 B / SHA-256 `4f7a668f57e4b48de8b6d7a5a05114c02c787a0e2fc4cd78b07792d56652caed` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.4.zip` → HTTP 200；下载包与本地 `moon publish` 产物 SHA-256 逐字节一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/dex@0.1.4` 解析到 0.1.4，EXIT 0 |
+| 变更范围 | 旧版 0.1.0 残余风险披露精确化 + `moon.mod` / `README.md` 版本升级；源码 / 测试 / 资产逐字节不变（`moon test` 144/144） |
+| 旧版状态 | 0.1.3 / 0.1.2 / 0.1.1 保持可用；0.1.0 已弃用（直链仍可下载的风险已在 `docs/ACCEPTANCE.md` 如实披露） |
+| 冻结 | 最终 HEAD 为纯留痕提交（发布源始终为 `v0.1.4` / `71f8461`）；HEAD == origin/master |
+
 ## 2026-11-30 · 0.1.3 发布记录（docs-only 重新发布）
 
 | 项 | 值 |
