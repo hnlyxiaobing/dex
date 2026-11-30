@@ -3,10 +3,10 @@
 // 覆盖：encoded_array 公开入口、class_def.static_values_off → 静态字段初值
 // （加密字符串入口：静态常量字符串/整型初值的结构化展开）、前缀省略语义。
 //
-// 真实样本佐证（dexdump -d -a 逐值核对）：
+// 受控样本佐证（dexdump -d -a 逐值核对）：
 //   1) AnnoSample.dex —— javac 21 + d8 自建（SHA-256 与来源见 dex_sem_annotations_test.mbt）：
 //      static_values 10 值含 VALUE_NULL 前缀（SArr）与 float/double 左对齐编码；
-//   2) tvshell-debug.classes.dex —— 受控 APK 提取（SHA-256 1c77374f...1aeca）：
+//   2) fx-anno classes.dex —— 受控自建（tests/src/FxAnno.java + tests/build-anno.ps1）：
 //      DEFAULT_URL / TAG 两个静态字符串常量（dexdump `value : "..."` 对照）。
 // fixture 与辅助函数（sem_*）定义于 dex_sem_annotations_test.mbt（测试包共享命名空间）。
 
@@ -104,26 +104,26 @@ fn read_u32_pub(data : Bytes, off : Int32) -> Int32 {
 }
 
 ///|
-/// 真实样本（tvshell-debug.classes.dex）：加密字符串入口——
-/// Lcom/cteno/tvshell/MainActivity; 的 static_values 为 DEFAULT_URL / TAG。
-test "sem consts: 真实样本 tvshell static_values（加密字符串入口）" {
-  let data = sem_fixture_tvshell_dex()
+/// 受控样本（fx-anno classes.dex）：静态字符串初值入口——
+/// Lfx/anno/FxAnno; 的 static_values 为 DEFAULT_URL / TAG。
+test "sem consts: 受控样本 fx-anno static_values" {
+  let data = fixture_fx_anno_dex()
   let values = @dex.static_values(data, 2)
   sem_check_eq(values.length(), 2, msg="DEFAULT_URL + TAG")
   match values[0] {
     @dex.EncodedValue::ValueString(x) =>
-      sem_check_eq(x, "file:///android_asset/probe.html", msg="DEFAULT_URL")
+      sem_check_eq(x, "https://example.invalid/fx/anno.html", msg="DEFAULT_URL")
     _ => fail("DEFAULT_URL 应为 ValueString")
   }
   match values[1] {
-    @dex.EncodedValue::ValueString(x) => sem_check_eq(x, "TVSHELL", msg="TAG")
+    @dex.EncodedValue::ValueString(x) => sem_check_eq(x, "FXANNO", msg="TAG")
     _ => fail("TAG 应为 ValueString")
   }
-  // 无 static_values 的类返回空数组（R 类）
+  // 无 static_values 的类返回空数组（注解接口类）
   sem_check_eq(
-    @dex.static_values(data, 3).length(),
+    @dex.static_values(data, 0).length(),
     0,
-    msg="R 类无静态初值",
+    msg="注解接口无静态初值",
   )
 }
 

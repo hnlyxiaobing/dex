@@ -4,7 +4,7 @@
 /// 规范依据：AOSP dex-format 的 annotation_directory_item / annotation_set_item /
 /// annotation_item / encoded_annotation / encoded_value / encoded_array 章节。
 /// 布局实证（2026-11-07）：javac 21 + d8（build-tools 35.0.0）生成样本与
-/// tvshell-debug / motionshell 真实 classes.dex 的 `dexdump -d -a` 输出逐值核对：
+/// motionshell / fx-anno 受控自建 classes.dex 的 `dexdump -d -a` 输出逐值核对：
 /// - format 字节 = (value_arg << 5) | value_type，value_arg = 字节数 - 1；
 /// - 整型右对齐符号/零扩展（最小宽度），float/double **左对齐**、低位补零
 ///   （dex 格式原文 "zero-extended to the right"，实测 3.5f 存 `60 40` 两字节）；

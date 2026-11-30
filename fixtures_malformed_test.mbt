@@ -1,4 +1,4 @@
-// 畸形派生用例：从**真实** classes.dex 派生，
+// 畸形派生用例：从**受控构建** classes.dex 派生，
 // 覆盖截断 / 偏移污染 / 错误 checksum / 表偏移（索引）污染。断言目标：报 `DexError`
 // 而非 panic。样本来源与哈希见 tests/ASSETS.md。
 
@@ -92,9 +92,9 @@ fn fx_raises(b : Bytes) -> Bool {
 }
 
 ///|
-test "dex malformed: 截断真实 dex 报错且不 panic" {
-  let src = fixture_tvshell_dex()
-  for cut in [0, 1, 100, 1000, 4000, 4367] {
+test "dex malformed: 截断受控样本报错且不 panic" {
+  let src = fixture_fx_anno_dex()
+  for cut in [0, 1, 100, 1000, 2000, 2847] {
     assert_true(
       fx_raises(fx_cut(src, cut)),
       msg="截断到 \{cut} 字节应报 DexError",
@@ -104,7 +104,7 @@ test "dex malformed: 截断真实 dex 报错且不 panic" {
 
 ///|
 test "dex malformed: magic 污染报 BadMagic" {
-  let src = fixture_tvshell_dex()
+  let src = fixture_fx_anno_dex()
   let mut detail = ""
   try ignore(@dex.parse(fx_mut(src, 0, b'\x78'))) catch {
     @dex.DexError::BadMagic(m) => detail = m
@@ -117,7 +117,7 @@ test "dex malformed: magic 污染报 BadMagic" {
 
 ///|
 test "dex malformed: 错误 checksum 报 BadMagic(checksum mismatch)" {
-  let src = fixture_tvshell_dex()
+  let src = fixture_fx_anno_dex()
   // 只改 header 的 checksum 字段（偏移 8）
   let mut detail = ""
   try ignore(@dex.parse(fx_mut(src, 8, b'\x00'))) catch {
@@ -136,7 +136,7 @@ test "dex malformed: 错误 checksum 报 BadMagic(checksum mismatch)" {
 
 ///|
 test "dex malformed: 表偏移污染越过 checksum 后报 BadTableOffset" {
-  let src = fixture_tvshell_dex()
+  let src = fixture_fx_anno_dex()
   // string_ids_off（header 偏移 60）改为 4（< 0x70）
   let mut detail = ""
   try ignore(@dex.parse(fx_set_u32_fixed(src, 60, 4))) catch {
@@ -155,10 +155,10 @@ test "dex malformed: 表偏移污染越过 checksum 后报 BadTableOffset" {
 /// map_off 越界检查位于 class_data 解析之后；`parse_class_data` 分段复位缺陷修复
 ///（2026-11-07，见 docs/DECISIONS.md D3）后本用例启用。
 test "dex malformed: map_off 越界报 UnexpectedEof" {
-  let src = fixture_tvshell_dex()
+  let src = fixture_fx_anno_dex()
   // map_off（header 偏移 52）指向文件尾之外 -> UnexpectedEof(map_off)
   let mut detail = ""
-  try ignore(@dex.parse(fx_set_u32_fixed(src, 52, 4368 + 64))) catch {
+  try ignore(@dex.parse(fx_set_u32_fixed(src, 52, 2848 + 64))) catch {
     @dex.DexError::UnexpectedEof(_) => detail = "UnexpectedEof"
     _ => detail = "other"
   } noraise {
@@ -172,11 +172,12 @@ test "dex malformed: map_off 越界报 UnexpectedEof" {
 
 ///|
 test "dex malformed: 未知指令 opcode 报 InvalidInstruction 而非 panic" {
-  let src = fixture_tvshell_dex()
-  // code_item 首条指令位于 code_off(1384) + 16；把它改成 0xE3（Dalvik 未定义
-  // opcode；0xFA–0xFF 已在 R4 纳入指令表，故改用 0xE3 保持「未定义」语义）
+  let src = fixture_fx_anno_dex()
+  // 取 FxAnno$1.<init> 的 code_item（code_off=848）首条指令（偏移 +16）；
+  // 把它改成 0xE3（Dalvik 未定义 opcode；0xFA–0xFF 已在 R4 纳入指令表，
+  // 故改用 0xE3 保持「未定义」语义）
   let mut detail = ""
-  try ignore(@dex.parse(fx_mut_fixed(src, 1384 + 16, b'\xe3'))) catch {
+  try ignore(@dex.parse(fx_mut_fixed(src, 848 + 16, b'\xe3'))) catch {
     @dex.DexError::InvalidInstruction(_, _) => detail = "InvalidInstruction"
     _ => detail = "other"
   } noraise {

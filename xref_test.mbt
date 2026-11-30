@@ -339,8 +339,9 @@ fn xref_build_dex() -> Bytes {
 }
 
 ///|
-/// 盲区样本：单类单方法，code_item 只含一条低字节为 `op` 的畸形指令。
-/// 用于钉死 0xFA–0xFF（MethodHandle 体系）在解析层即被拒绝的口径。
+/// 扩展指令样本：单类单方法，code_item 含一条 `op` + 一个零操作数 code unit
+/// （0xFA–0xFF 均为 2 code-unit 格式，故 insns_size=2）。
+/// 用于钉死 0xFA–0xFF（MethodHandle 体系）的解析与索引口径。
 fn xref_bad_opcode_dex(op : Int32) -> Bytes {
   let names = ["LBad;", "Ljava/lang/Object;", "V", "m"]
   let arr : Array[Byte] = []
@@ -409,8 +410,9 @@ fn xref_bad_opcode_dex(op : Int32) -> Bytes {
   sem_b_u16(arr, 0)
   sem_b_u16(arr, 0)
   sem_b_u32(arr, 0)
-  sem_b_u32(arr, 1) // insns_size
+  sem_b_u32(arr, 2) // insns_size（0xFA–0xFF 均为 2 code-unit 格式）
   sem_b_u16(arr, op)
+  sem_b_u16(arr, 0)
   sem_b_align4(arr)
   // class_data：direct=[m]
   let class_data_off = arr.length()

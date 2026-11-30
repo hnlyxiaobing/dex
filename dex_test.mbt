@@ -808,3 +808,30 @@ test "W2 signature_ok: body 翻转 + adler 重算 -> parse 成功而签名为 fa
   ignore(@dex.parse(data)) // 不得抛错：adler32 通道合法
   check(!@dex.signature_ok(data), msg="body 改变后 SHA-1 必须失配")
 }
+
+///|
+/// DEX 版本接受边界（WS-6b，2026-11-30）：header 版本号 035/037/038/039/040/041
+/// 均被接受并映射到对应 `DexVersion`；其余抛 `UnsupportedVersion`。
+/// 说明：仓库内只有 035 样本，**039–041 特有布局未经样本验证**，
+/// 本用例只钉死「版本号接受 + 枚举映射」，口径见 README §1 支持边界。
+test "DEX 版本：039/040/041 header 接受并映射枚举" {
+  let cases : Array[(Byte, Byte, String)] = [
+    (b'3', b'9', "'dex\\n039\\0'"),
+    (b'4', b'0', "'dex\\n040\\0'"),
+    (b'4', b'1', "'dex\\n041\\0'"),
+  ]
+  let src = fixture_fx_multidex_dex()
+  for c in cases {
+    let arr : Array[Byte] = []
+    for i in 0..<src.length() {
+      arr.push(src[i])
+    }
+    arr[5] = c.0
+    arr[6] = c.1
+    b_fix_checksum(arr)
+    let d = @dex.parse(Bytes::from_array(arr))
+    assert_eq(fx_magic(d.version), c.2, msg="版本号 \{c.2} 应被接受")
+    // 六表与指令解析不受版本号影响（035 布局下同一样本解析结果一致）
+    assert_eq(d.classes.length(), 4, msg="class_defs_size 不变")
+  }
+}

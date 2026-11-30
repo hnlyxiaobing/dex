@@ -80,20 +80,62 @@ test "W7 xref_ext: 0xFA target=method_idx, 0xFC target=call_site_idx" {
 
 ///|
 /// T-W7-3：0xFE（const-method-handle）、0xFF（const-method-type）不产 site。
+/// 实测口径（2026-11-30 修正）：fx-dyn（`--no-desugaring`）只含 0xFC invoke-custom，
+/// **不含** 0xFE/0xFF 指令，故不能作为本断言的母本；不产 site 的结论改用
+/// 合成单指令样本 + 全量 site 的指令 opcode 复核两路验证。
 test "W7 xref_ext: 0xFE/0xFF 不产 site" {
+  // 路 1：合成 0xFF（const-method-type）单指令样本——proto_ids 非空，可解析，
+  // 两种索引均不应产出 site。
+  let d_ff = @dex.parse(xref_bad_opcode_dex(0xff))
+  assert_eq(
+    @dex.build_xref_ext(d_ff).sites().length(),
+    0,
+    msg="0xFF（const-method-type）不产 xref_ext site",
+  )
+  assert_eq(
+    @dex.build_xref(d_ff).sites().length(),
+    0,
+    msg="0xFF（const-method-type）不产 build_xref site",
+  )
+  // 路 2：合成 0xFE（const-method-handle）单指令样本——method_handles 为空表，
+  // 解析层即 fail-closed（InvalidIndex(MethodHandle)），不可能进入任何索引。
+  let mut rejected = false
+  try ignore(@dex.parse(xref_bad_opcode_dex(0xfe))) catch {
+    @dex.DexError::InvalidIndex(@dex.TableKind::MethodHandle, _) =>
+      rejected = true
+    _ => ()
+  } noraise {
+    _ => ()
+  }
+  assert_true(
+    rejected,
+    msg="0xFE 在无 method_handles 表时解析层 fail-closed",
+  )
+  // 路 3：全量语料复核——每个扩展 site 落点指令的 opcode 必须属 0xFA–0xFD，
+  // 即 0xFE/0xFF 永不产 site（对任意输入成立，fx-dyn 为见证语料）。
   let d = @dex.parse(fixture_fx_dyn_dex())
   let idx = @dex.build_xref_ext(d)
-  let sites = idx.sites()
-  for s in sites {
-    // 0xFE/0xFF 在任何语料上均不产 site
-    // （本测试以 fx-dyn 验证——该 fixture 含 0xFE 指令但不应出现在 sites 中）
-    match s.kind {
-      @dex.XrefExtInvokePolymorphic
-      | @dex.XrefExtInvokePolymorphicRange
-      | @dex.XrefExtInvokeCustom
-      | @dex.XrefExtInvokeCustomRange => ()
+  let mut checked = 0
+  for s in idx.sites() {
+    match d.methods[s.method_ref].code {
+      None => fail("site 不应指向无 code 的方法")
+      Some(code) => {
+        let mut hit = false
+        for insn in code.insns {
+          if insn.offset == s.offset {
+            hit = true
+            assert_true(
+              insn.opcode >= 0xfa && insn.opcode <= 0xfd,
+              msg="site 落点指令必须属 0xFA–0xFD 扩展调用族",
+            )
+          }
+        }
+        assert_true(hit, msg="site 的 offset 必须命中一条指令")
+        checked = checked + 1
+      }
     }
   }
+  assert_true(checked >= 5, msg="fx-dyn 至少 5 个 site 全部逐条核对")
 }
 
 ///|
