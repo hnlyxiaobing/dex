@@ -21,7 +21,7 @@
 库（MoonBit 包），零第三方依赖，不需要 `moon update`；要求 `moonc >= 1.0.0-rc1`：
 
 ```bash
-moon add hnlyxiaobing/dex@0.1.3
+moon add hnlyxiaobing/dex@0.1.4
 ```
 
 命令行 dex-cli（随仓库附带），`--target native` 需要本机 C 工具链；库本身 wasm 优先，`moon test` 不需要 native 工具链：
@@ -121,6 +121,6 @@ python tools/check-assets.py
 
 ## 发布
 
-发布到 mooncakes.io：`hnlyxiaobing/dex@0.1.3`（0.1.0 已弃用）；发布记录与冻结留痕见 `docs/ACCEPTANCE.md`。
+发布到 mooncakes.io：`hnlyxiaobing/dex@0.1.4`（0.1.0 已弃用）；发布记录与冻结留痕见 `docs/ACCEPTANCE.md`。
 
 Apache-2.0，见 LICENSE 与 NOTICE。
