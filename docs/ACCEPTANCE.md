@@ -14,10 +14,10 @@
 | R5 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml` 六道门禁（check / build / test / fmt / info+快照 / 资产）；云端近期全绿 | 查看 GitHub Actions 运行记录；本地等价命令见 `docs/ARCHITECTURE.md` §7 | 符合 |
 | R6 至少提供一个可运行示例或最小样例 | `README.md` 3 个可复现示例 + 随仓库 CLI（cmd/main） | 按 `README.md`「五分钟上手」执行 | 符合 |
 | R7 提供覆盖核心功能路径的完整测试 | 2026-11-30 实测 `moon test` → Total tests: 144, passed: 144, failed: 0；显式 `#skip` 3 条单列（用例名见 `docs/ARCHITECTURE.md` §6）；L0–L5 分层覆盖核心路径 | `moon test` | 符合 |
-| R8 发布到 mooncakes.io | mooncakes.io 上 `hnlyxiaobing/dex` 最新 0.1.2（0.1.0 已弃用）；本改造后 bump 0.1.3，发布源提交 / 标签 / 包哈希「（发布后回填）」 | `moon add hnlyxiaobing/dex`；发布记录见 §5 | 符合 |
+| R8 发布到 mooncakes.io | mooncakes.io 上 `hnlyxiaobing/dex` 最新 **0.1.3**（0.1.0 已弃用）；发布源提交 `8397bfe`、标签 `v0.1.3`、包哈希见 §5（GET 200 与本地打包一致已复核） | `moon add hnlyxiaobing/dex`；发布记录见 §5 | 符合 |
 | R9 使用 OSI 认可的开源许可证，参考/移植符合原许可证 | `moon.mod` 的 `license = "Apache-2.0"`；LICENSE（Copyright 2026 hnlyxiaobing）；NOTICE（AOSP Dalvik 规范 CC-BY-4.0 归属、dexdump 仅作 oracle 不再分发、smali / dexlib2 / classfile 未移植声明）；样本全部受控自建（`tests/ASSETS.md`） | 读 LICENSE / NOTICE / `tests/ASSETS.md`；`python tools/check-assets.py` | 符合 |
 
-判定口径：证据必须仓库内可查、复现命令可直接执行；全部判定「符合」；0.1.3 的发布字段在发布后回填，不影响判定。引用口径：测试用例用「文件名 + 用例名」，不用行号；计数为 2026-11-30 实测原文。
+判定口径：证据必须仓库内可查、复现命令可直接执行；全部判定「符合」；0.1.3 发布字段已于 2026-11-30 回填完毕。引用口径：测试用例用「文件名 + 用例名」，不用行号；计数为 2026-11-30 实测原文。
 
 ## 2. 预期使用场景与核心能力兑现
 
@@ -98,7 +98,7 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 
 | 版本 | 状态 | 发布源提交 | 标签 | 包哈希 |
 |---|---|---|---|---|
-| 0.1.3 | 本次改造后发布 | （发布后回填） | （发布后回填） | （发布后回填） |
+| 0.1.3 | **已发布（2026-11-30，文档套件收敛后重新发布）** | `8397bfeaa0f126bc31b4abc5875c750390d9ec85` | `v0.1.3`（tag 对象 `af525fe44c0ef3d728ebc3e4e160bc067003f10d`） | 63 文件 / 207,453 B / SHA-256 `8647148ebce88303b949a61f7eba1bc5112d30c45eb677bd382470ab2f347c2f` |
 | 0.1.2 | mooncakes 当前最新，发布后保持可用 | 见 `docs/CHANGELOG.md` 0.1.2 条目 | v0.1.2 | 以 mooncakes.io 为准 |
 | 0.1.1 | 已发布 | 见 `docs/CHANGELOG.md` 0.1.1 条目 | v0.1.1 | 以 mooncakes.io 为准 |
 | 0.1.0 | 已弃用（含来源待核测试样本） | — | — | — |
@@ -107,7 +107,7 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 
 **发布流程（0.1.3）**：`moon.mod` bump 版本 → 六门禁全绿 → 打 tag → `moon publish` → 下载复核（包哈希 / 包内清单）→ 回填上表。
 
-**发布后复核**：mooncakes GET 包 → SHA-256 → 包内清单核对；干净项目 `moon add hnlyxiaobing/dex` 解析复核；HEAD == origin/master、工作树干净、云端 CI 全绿后回填上表与冻结行。
+**发布后复核（已实测）**：GET `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.3.zip` → HTTP 200，63 文件 / 207,453 B，SHA-256 与本地打包产物一致；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md`，无已删文档或临时产物；干净临时项目中 `moon add hnlyxiaobing/dex@0.1.3` 解析成功、`moon check --deny-warn` EXIT 0。
 
 **资产处置与残余风险**：
 
@@ -115,4 +115,4 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 - 3 个 fixture 的生成链未入库（fx-multidex×2、motionshell、AnnoSample），哈希已登记但不可克隆后重建——如实披露，不复现不代表通过。
 - 0.1.0 已下载副本无法收回（已弃用并注明原因）。
 
-**冻结留痕**：最终冻结 HEAD == origin/master、云端 CI 运行、工作树状态：（冻结后回填）。
+**冻结留痕**：最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.3` / commit `8397bfe`，不充当发布包内容）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 1–6 全部 success）。

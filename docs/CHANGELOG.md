@@ -3,6 +3,18 @@
 > 本文件登记影响公开面 / 行为 / 证据链的变更。加法性 API 变更必须在此留一条，且与
 > `pkg.generated.mbti` 快照在同一次提交。条目按时间倒序。
 
+## 2026-11-30 · 0.1.3 发布记录（docs-only 重新发布）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `8397bfeaa0f126bc31b4abc5875c750390d9ec85`，标签 `v0.1.3`（tag 对象 `af525fe44c0ef3d728ebc3e4e160bc067003f10d`） |
+| 发布包 | `hnlyxiaobing/dex@0.1.3`：63 文件 / 207,453 B / SHA-256 `8647148ebce88303b949a61f7eba1bc5112d30c45eb677bd382470ab2f347c2f` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.3.zip` → HTTP 200；字节哈希与本地打包一致；包内含新文档套件、无已删文档/临时产物 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/dex@0.1.3` 成功，`moon check --deny-warn` EXIT 0 |
+| 旧版状态 | 0.1.2 / 0.1.1 保持可用；0.1.0 已弃用 |
+| 冻结 | 最终 HEAD 为纯留痕提交（发布源始终为 `v0.1.3`/`8397bfe`）；HEAD == origin/master；工作树洁净；云端 ci 全绿 |
+
+
 ## 2026-11-30 · 0.1.3：文档收敛（架构文档 + 验收自证 + README 收敛）
 
 | 项 | 值 |
