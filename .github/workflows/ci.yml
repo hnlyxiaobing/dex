@@ -51,8 +51,8 @@ jobs:
   six-gates:
     name: six-gates (dex)
     runs-on: ubuntu-latest
-    # 本模块 preferred_target = "wasm"：五道门禁全部在 wasm 后端执行。
-    # 本机同序实跑已通过（[已复验-本地等价]），不等同于 GitHub Actions 云上实跑。
+    # 本模块 preferred_target = "wasm"：六道门禁全部在 wasm 后端执行。
+    # 本机串行同序实跑与 GitHub Actions 云端运行均全绿（历史 failure 已修复，见 docs/CHANGELOG.md）。
     steps:
       - name: Checkout dex
         uses: actions/checkout@v5

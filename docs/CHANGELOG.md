@@ -3,6 +3,24 @@
 > 本文件登记影响公开面 / 行为 / 证据链的变更。加法性 API 变更必须在此留一条，且与
 > `pkg.generated.mbti` 快照在同一次提交。条目按时间倒序。
 
+## 2026-11-30 · 0.1.3：文档收敛（架构文档 + 验收自证 + README 收敛）
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-11-30 |
+| 工作包 / 范围 | docs-only：按 apk 文档套件收敛 |
+| 新增 pub 声明 | **无**（两处 pkg.generated.mbti 零 diff） |
+| 快照 diff 结论 | 零 diff（纯文档/注释） |
+| 测试增量 | **144/144 不变**（3 个显式 `#skip` 不计入） |
+
+- 新增 `docs/ARCHITECTURE.md`（定位与 A1–A6、设计不变量、模块地图、API/错误契约、关键口径、测试体系、CI、维护规则）与 `docs/ACCEPTANCE.md`（R0–R9 逐条自证、能力兑现、三段测试口径、工具链、发布/冻结留痕）。
+- 删除 `docs/2026-11-16-structural-fidelity-dev-plan.md`、`docs/2026-11-16-test-system-design.md`、`docs/DECISIONS.md`（内容已并入上述两文与本文件历史条目）。
+- `README.md` 按套件结构收敛（删状态行/公开 API 索引/设计决策/风险章节；安装 + 五分钟上手实测示例保留）；`README.mbt.md` 精简为指针；`moon.mod` readme 指向 `README.md`，版本 bump 0.1.2 → 0.1.3。
+- 引用更新：`tests/ASSETS.md`、`fixtures_test.mbt`、`fixtures_malformed_test.mbt`、`cmd/main/zipmin_wbtest.mbt` 中的文档引用改指 `docs/ARCHITECTURE.md`；`ci.yml` 注释统一「六道门禁」口径。
+- **历史映射说明**：本文件旧条目中的「docs/DECISIONS.md」「dev-plan」「test-system-design」分别指已删除文件；其现行内容见 `docs/ARCHITECTURE.md`（D3 → §5；测试分层 → §6；门禁 → §7）。工作包编号 W1–W10 / 验收 ID `T-W*` 保留为历史编号。
+- 版本 0.1.3（文档收敛后重新发布，保持发布物 = 快照）。
+
+
 ## 2026-11-30 · 0.1.2：发布记录回填（纯文档）
 
 - **回填 0.1.1 发布记录**：`moon publish` 已完成，`mooncakes.io` 上

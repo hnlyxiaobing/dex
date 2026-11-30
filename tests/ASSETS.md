@@ -60,7 +60,7 @@
 每条 `invoke-` / `iget-` / `iput-` / `sget-` / `sput-` 指令行 ↔ 一条 `XrefSite`，四元组
 （caller 引用名、code offset、kind、target 引用名）两侧一致。开发期曾以差分脚本做
 "工具侧 ↔ 黄金 ↔ 解析侧"**三方差分**；该差分曾抓出 `class_data_item` 的 `method_idx_diff`
-未分段复位的真实缺陷（记录见 `docs/DECISIONS.md` D3）。**黄金期望值现已内嵌测试代码，
+未分段复位的真实缺陷（记录见 `docs/ARCHITECTURE.md` §5 D3 分段复位防回归律）。**黄金期望值现已内嵌测试代码，
 `moon test` 即回归**；三方差分的方法与结论仅作口径说明保留，不依赖仓库外脚本。
 
 2026-11-30 复核：对 `fx-anno.classes.dex` 重新执行 `dexdump -f -d -a` 并按上表规范化，

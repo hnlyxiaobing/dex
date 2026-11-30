@@ -1,5 +1,5 @@
 // Whitebox 测试：zipmin 宽松 ZIP 读取器的 CRC-32 校验与 fail-closed 语义。
-// 覆盖验收 T-W3-1..T-W3-5（见 docs/2026-11-16-test-system-design.md / dev-plan W3）。
+// 覆盖验收 T-W3-1..T-W3-5（见 docs/ARCHITECTURE.md §6；W3 为历史工作包编号）。
 // 全部在测试内用 `Array[Byte]` 构造合成 ZIP/APK，不引入二进制 fixture。
 // 可访问 cmd/main 私有函数（zip_min_entries / zip_min_extract / z_crc32 / zip_dex_collect 等）。
 
