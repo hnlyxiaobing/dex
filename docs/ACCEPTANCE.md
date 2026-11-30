@@ -113,6 +113,6 @@ CI 工具链策略（`.github/workflows/ci.yml`）：显式安装官方 latest�
 
 - tvshell-debug.classes.dex 已全量移除（文件 / 内嵌副本 / 黄金常量共 5 种形态），其注解 / 静态初值断言点由受控自建样本 fx-anno.classes.dex 等价替代（`tests/ASSETS.md`）。
 - 3 个 fixture 的生成链未入库（fx-multidex×2、motionshell、AnnoSample），哈希已登记但不可克隆后重建——如实披露，不复现不代表通过。
-- 0.1.0 已下载副本无法收回（已弃用并注明原因）。
+- 0.1.0 已下载副本无法收回（已弃用并注明原因）。2026-11-30 复核：旧版直链 `https://download.mooncakes.io/user/hnlyxiaobing/dex/0.1.0.zip` 仍返回 HTTP 200（215,800 B），包内仍有 `tests/fixtures/tvshell-debug.classes.dex`（4,368 B）；当前 HEAD 中该文件已无实体（旧名仅见于 CHANGELOG / ACCEPTANCE / ASSETS 的处置说明文字），`0.1.3` 发布包清单亦无该文件名。
 
 **冻结留痕**：最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.3` / commit `8397bfe`，不充当发布包内容）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 1–6 全部 success）。
